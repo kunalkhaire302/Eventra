@@ -9,32 +9,45 @@ async function snap(page: Page, filename: string) {
   if (!shouldSaveScreenshots) return;
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
   await page.evaluate(async () => {
-    const imgs = Array.from(document.querySelectorAll("img"));
+    const imgs = Array.from(document.querySelectorAll("img")).filter(
+      (img) => !img.classList.contains("sr-only") && img.loading !== "lazy",
+    );
     await Promise.all(
-      imgs.map((img) =>
-        img.complete || img.loading === "lazy"
-          ? Promise.resolve()
-          : new Promise((resolve) => {
-              const timer = window.setTimeout(resolve, 2000);
-              img.addEventListener(
-                "load",
-                () => {
-                  window.clearTimeout(timer);
-                  resolve(undefined);
-                },
-                { once: true },
-              );
-              img.addEventListener(
-                "error",
-                () => {
-                  window.clearTimeout(timer);
-                  resolve(undefined);
-                },
-                { once: true },
-              );
-            }),
+      imgs.map(
+        (img) =>
+          new Promise((resolve) => {
+            const finish = () => {
+              if (typeof img.decode === "function") {
+                img.decode().catch(() => undefined).finally(() => resolve(undefined));
+              } else {
+                resolve(undefined);
+              }
+            };
+            if (img.complete && img.naturalWidth > 0) {
+              finish();
+              return;
+            }
+            const timer = window.setTimeout(() => resolve(undefined), 2500);
+            img.addEventListener(
+              "load",
+              () => {
+                window.clearTimeout(timer);
+                finish();
+              },
+              { once: true },
+            );
+            img.addEventListener(
+              "error",
+              () => {
+                window.clearTimeout(timer);
+                resolve(undefined);
+              },
+              { once: true },
+            );
+          }),
       ),
     );
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, filename), fullPage: false });
 }
@@ -270,6 +283,12 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await expect(page).toHaveURL(/\/admin\/events/);
     await expect(page.getByRole("heading", { name: "Event management" })).toBeVisible();
     await expect(page.getByRole("table")).toBeVisible();
+    const tableOverflow = await page.evaluate(() => {
+      const table = document.querySelector("table");
+      const wrapper = table?.parentElement;
+      return wrapper ? wrapper.scrollWidth > wrapper.clientWidth : false;
+    });
+    expect(tableOverflow).toBe(false);
     await snap(page, "11-admin-events-table.png");
 
     // Create event

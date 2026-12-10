@@ -10,7 +10,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../../components/ui/Badge.js";
 import { Button, LinkButton } from "../../components/ui/Button.js";
-import { getCategoryFallbackImage, resolveEventImage } from "../../lib/eventImages.js";
+import {
+  getEventImageSrcSet,
+  getNextFallbackImage,
+  resolveEventImage,
+} from "../../lib/eventImages.js";
 
 export function EventCard({
   event,
@@ -21,13 +25,19 @@ export function EventCard({
   priority?: boolean;
   previewOnly?: boolean;
 }) {
-  const fallbackSrc = getCategoryFallbackImage(event.category);
-  const resolvedSrc = resolveEventImage(event.imageUrl, event.category);
+  const resolvedSrc = resolveEventImage(event.imageUrl, event.category, "card");
   const [imgSrc, setImgSrc] = useState(resolvedSrc);
 
   useEffect(() => {
     setImgSrc(resolvedSrc);
   }, [resolvedSrc]);
+
+  const handleImageError = (failedSrc?: string) => {
+    setImgSrc((curr) => {
+      if (failedSrc && curr !== failedSrc) return curr;
+      return getNextFallbackImage(curr, event.category, "card") ?? curr;
+    });
+  };
 
   const availabilityState = getEventAvailabilityState(
     event.availableSeats,
@@ -36,16 +46,20 @@ export function EventCard({
   );
   const isDisabled = availabilityState === "SOLD_OUT" || availabilityState === "STARTED";
 
+  const srcSet = getEventImageSrcSet(imgSrc);
   const mediaContent = (
     <img
       src={imgSrc}
+      srcSet={srcSet}
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
       alt=""
       loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      width={1600}
-      height={900}
-      onError={() => setImgSrc(fallbackSrc)}
-      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      fetchPriority={priority ? "high" : undefined}
+      decoding={priority ? "sync" : "async"}
+      width={800}
+      height={450}
+      onError={(e) => handleImageError(e.currentTarget.getAttribute("src") ?? undefined)}
+      className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
     />
   );
 
@@ -90,7 +104,12 @@ export function EventCard({
           </h2>
 
           {/* Accessible image reference synced for screen readers & tests */}
-          <img src={imgSrc} alt={event.name} className="sr-only" />
+          <img
+            src={imgSrc}
+            alt={event.name}
+            onError={(e) => handleImageError(e.currentTarget.getAttribute("src") ?? undefined)}
+            className="sr-only"
+          />
 
           <dl className="mt-3 space-y-1.5 text-xs text-[var(--color-fg-muted)]">
             <div className="flex items-center gap-2">

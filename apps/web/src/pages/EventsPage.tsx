@@ -10,6 +10,7 @@ import { Input, Select } from "../components/ui/Input.js";
 import { Pagination } from "../components/ui/Navigation.js";
 import { EventCardSkeleton } from "../components/ui/Skeleton.js";
 import { EventCard } from "../features/events/EventCard.js";
+import { AUTH_EDITORIAL_IMAGE, AUTH_EDITORIAL_SRCSET } from "../lib/eventImages.js";
 import { queryKeys, type EventSearchQueryParams } from "../lib/queryKeys.js";
 import { eventsService } from "../services/eventsService.js";
 
@@ -181,9 +182,21 @@ export function EventsPage() {
     <div className="space-y-6">
       {/* Compact Midnight Botanical editorial intro */}
       <section className="relative overflow-hidden rounded-2xl border border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] px-6 py-7 text-white shadow-[var(--shadow-sm)] sm:px-8">
+        <img
+          src={AUTH_EDITORIAL_IMAGE}
+          srcSet={AUTH_EDITORIAL_SRCSET}
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          width={1600}
+          height={1200}
+          loading="eager"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25"
+        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-[var(--color-accent-lime)]/20"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#102B25]/95 via-[#102B25]/85 to-[#102B25]/92"
         />
         <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="space-y-2">

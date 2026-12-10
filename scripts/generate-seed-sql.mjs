@@ -94,7 +94,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 249900,
       totalSeats: 180,
       availableSeats: 180,
-      imageUrl: "/images/events/conference.svg",
+      imageUrl: "/images/events/technology/india-edge-cloud-summit.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000002",
@@ -107,7 +107,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 149900,
       totalSeats: 80,
       availableSeats: 80,
-      imageUrl: "/images/events/concert.svg",
+      imageUrl: "/images/events/music/monsoon-acoustic-sessions.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000003",
@@ -120,7 +120,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 179900,
       totalSeats: 250,
       availableSeats: 250,
-      imageUrl: "/images/events/sports.svg",
+      imageUrl: "/images/events/sports/capital-t20-floodlight-clash.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000004",
@@ -133,7 +133,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 89900,
       totalSeats: 5,
       availableSeats: 5,
-      imageUrl: "/images/events/theatre.svg",
+      imageUrl: "/images/events/entertainment/the-glass-veranda-play.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000005",
@@ -146,7 +146,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 129900,
       totalSeats: 2,
       availableSeats: 2,
-      imageUrl: "/images/events/workshop.svg",
+      imageUrl: "/images/events/workshops/typescript-tdd-workshop.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000006",
@@ -159,7 +159,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 49900,
       totalSeats: 300,
       availableSeats: 300,
-      imageUrl: "/images/events/festival.svg",
+      imageUrl: "/images/events/culture/deccan-crafts-culinary-festival.webp",
     },
     {
       id: "10000000-0000-4000-8000-000000000007",
@@ -172,7 +172,7 @@ export async function buildSeedStatements(options = {}) {
       priceMinor: 119900,
       totalSeats: 60,
       availableSeats: 60,
-      imageUrl: "/images/events/concert.svg",
+      imageUrl: "/images/events/music/winter-symphony-retrospective.webp",
     },
   ];
 
@@ -189,6 +189,13 @@ export async function buildSeedStatements(options = {}) {
         ${e.priceMinor}, ${e.totalSeats}, ${e.availableSeats}, ${sqlStr(e.imageUrl)},
         ${sqlStr(adminId)}, NULL, ${sqlStr(nowIso)}, ${sqlStr(nowIso)}
       WHERE NOT EXISTS (SELECT 1 FROM events WHERE id = ${sqlStr(e.id)} OR event_code = ${sqlStr(e.code)});
+    `);
+    // Upgrade legacy SVG seed image URLs cleanly without altering bookings, seats, or custom URLs
+    stmts.push(`
+      UPDATE events
+      SET image_url = ${sqlStr(e.imageUrl)}, updated_at = ${sqlStr(nowIso)}
+      WHERE id = ${sqlStr(e.id)}
+        AND (image_url IS NULL OR image_url LIKE '/images/events/%.svg');
     `);
   }
 

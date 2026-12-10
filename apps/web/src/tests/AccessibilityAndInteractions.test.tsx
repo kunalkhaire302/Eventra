@@ -64,7 +64,7 @@ describe("Accessibility, Digital Ticket Pass & Component Interactions", () => {
 
     const img = screen.getByAltText("Midnight Botanical Gala") as HTMLImageElement;
     fireEvent.error(img);
-    expect(img.src).toContain("/images/events/festival.svg");
+    expect(img.src).toContain("/images/categories/festival-320.webp");
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Print pass" }));

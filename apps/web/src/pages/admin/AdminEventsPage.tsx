@@ -8,7 +8,7 @@ import {
 } from "@eventra/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit, Eye, Plus, PlusCircle, RotateCcw, Search, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../../components/ui/Badge.js";
 import { Button, LinkButton } from "../../components/ui/Button.js";
@@ -20,8 +20,34 @@ import { Skeleton } from "../../components/ui/Skeleton.js";
 import { useToast } from "../../components/ui/Toast.js";
 import { AddSeatsDialog } from "../../features/admin/AddSeatsDialog.js";
 import { DeleteEventDialog } from "../../features/admin/DeleteEventDialog.js";
+import { getNextFallbackImage, resolveEventImage } from "../../lib/eventImages.js";
 import { queryKeys } from "../../lib/queryKeys.js";
 import { eventsService } from "../../services/eventsService.js";
+
+function EventThumb({ event }: { event: EventRecord }) {
+  const resolved = resolveEventImage(event.imageUrl, event.category, "thumb");
+  const [src, setSrc] = useState(resolved);
+
+  useEffect(() => {
+    setSrc(resolved);
+  }, [resolved]);
+
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width={320}
+      height={180}
+      onError={() => {
+        const next = getNextFallbackImage(src, event.category, "thumb");
+        if (next) setSrc(next);
+      }}
+      className="h-8 w-14 shrink-0 rounded-md border border-[var(--color-border)] bg-[var(--color-midnight-pine)] object-cover"
+    />
+  );
+}
 
 export function AdminEventsPage() {
   const queryClient = useQueryClient();
@@ -224,13 +250,16 @@ export function AdminEventsPage() {
                         {evt.eventCode}
                       </td>
                       <td className="px-2.5 py-3">
-                        <div className="max-w-[175px] 2xl:max-w-[260px]">
-                          <p className="truncate font-semibold text-[var(--color-fg)]" title={evt.name}>
-                            {evt.name}
-                          </p>
-                          <p className="truncate text-xs text-[var(--color-fg-muted)]" title={evt.venue}>
-                            {CATEGORY_LABELS[evt.category]} • {evt.venue}
-                          </p>
+                        <div className="flex items-center gap-2.5">
+                          <EventThumb event={evt} />
+                          <div className="max-w-[140px] 2xl:max-w-[220px]">
+                            <p className="truncate font-semibold text-[var(--color-fg)]" title={evt.name}>
+                              {evt.name}
+                            </p>
+                            <p className="truncate text-xs text-[var(--color-fg-muted)]" title={evt.venue}>
+                              {CATEGORY_LABELS[evt.category]} • {evt.venue}
+                            </p>
+                          </div>
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-2.5 py-3 text-xs text-[var(--color-fg-muted)]">
@@ -321,11 +350,16 @@ export function AdminEventsPage() {
                     <Badge tone="neutral">{evt.eventCode}</Badge>
                     <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                   </div>
-                  <div>
-                    <h2 className="font-display text-base font-bold text-[var(--color-fg)]">{evt.name}</h2>
-                    <p className="text-xs text-[var(--color-fg-muted)]">
-                      {formatEventDateTime(evt.startsAt)} • {evt.venue}
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <EventThumb event={evt} />
+                    <div className="min-w-0">
+                      <h2 className="truncate font-display text-base font-bold text-[var(--color-fg)]">
+                        {evt.name}
+                      </h2>
+                      <p className="text-xs text-[var(--color-fg-muted)]">
+                        {formatEventDateTime(evt.startsAt)} • {evt.venue}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-sm">
                     <span className="font-semibold tabular-nums">

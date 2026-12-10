@@ -1,6 +1,7 @@
 import { CheckCircle2, Lock, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { EventraLogo } from "../../components/layout/AppHeader.js";
+import { AUTH_EDITORIAL_IMAGE, AUTH_EDITORIAL_SRCSET } from "../../lib/eventImages.js";
 
 export function AuthShell({
   title,
@@ -15,18 +16,26 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] lg:grid lg:grid-cols-12">
-      {/* Desktop editorial Midnight Pine brand panel */}
+      {/* Desktop editorial Midnight Pine photographic panel */}
       <aside
         aria-label="Eventra platform highlights"
         className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-midnight-pine)] p-10 text-white lg:col-span-5 lg:flex xl:p-14"
       >
-        <div
+        <img
+          src={AUTH_EDITORIAL_IMAGE}
+          srcSet={AUTH_EDITORIAL_SRCSET}
+          sizes="(min-width: 1024px) 42vw, 0px"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10"
+          width={1600}
+          height={1200}
+          loading="eager"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-65"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 -left-20 h-96 w-96 rounded-full border border-[var(--color-accent-lime)]/15"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#102B25]/88 via-[#102B25]/75 to-[#0B1E1A]/90"
         />
 
         <div className="relative">

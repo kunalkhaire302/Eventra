@@ -15,7 +15,12 @@ import { ErrorState, ProgressBar } from "../components/ui/Feedback.js";
 import { Breadcrumbs } from "../components/ui/Navigation.js";
 import { Skeleton } from "../components/ui/Skeleton.js";
 import { ApiClientError } from "../lib/api.js";
-import { getCategoryFallbackImage, resolveEventImage } from "../lib/eventImages.js";
+import {
+  getCategoryFallbackImage,
+  getEventImageSrcSet,
+  getNextFallbackImage,
+  resolveEventImage,
+} from "../lib/eventImages.js";
 import { queryKeys } from "../lib/queryKeys.js";
 import { bookingsService } from "../services/bookingsService.js";
 import { eventsService } from "../services/eventsService.js";
@@ -39,8 +44,9 @@ export function EventDetailsPage() {
     enabled: Boolean(id),
   });
 
-  const fallbackImg = event ? getCategoryFallbackImage(event.category) : "/images/events/other.svg";
-  const resolvedImg = event ? resolveEventImage(event.imageUrl, event.category) : fallbackImg;
+  const resolvedImg = event
+    ? resolveEventImage(event.imageUrl, event.category, "hero")
+    : getCategoryFallbackImage("OTHER", "hero");
   const [imgSrc, setImgSrc] = useState(resolvedImg);
 
   useEffect(() => {
@@ -130,8 +136,16 @@ export function EventDetailsPage() {
           <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-midnight-pine)] shadow-[var(--shadow-sm)]">
             <img
               src={imgSrc}
-              onError={() => setImgSrc(fallbackImg)}
+              srcSet={getEventImageSrcSet(imgSrc)}
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              onError={() => {
+                const next = getNextFallbackImage(imgSrc, event.category, "hero");
+                if (next) setImgSrc(next);
+              }}
               alt={event.name}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               width={1600}
               height={900}
               className="aspect-video w-full object-cover"

@@ -1,6 +1,6 @@
 import type { EventRecord } from "@eventra/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,7 +18,7 @@ const baseEvent: EventRecord = {
   ticketPriceMinor: 199900,
   totalSeats: 120,
   availableSeats: 42,
-  imageUrl: "/images/events/conference.svg",
+  imageUrl: "/images/events/technology/india-edge-cloud-summit.webp",
   createdBy: "adm-1",
   deletedAt: null,
   createdAt: new Date().toISOString(),
@@ -51,13 +51,21 @@ describe("Eventra 2.0 UI/UX Audit Regression Suite", () => {
           event={{
             ...baseEvent,
             category: "CONCERT",
-            imageUrl: "/images/events/concert.svg",
+            imageUrl: "/images/events/music/monsoon-acoustic-sessions.webp",
           }}
         />
       </MemoryRouter>,
     );
     const img = screen.getByRole("img", { name: baseEvent.name });
-    expect(img).toHaveAttribute("src", "/images/events/concert.svg");
+    expect(img).toHaveAttribute("src", "/images/events/music/monsoon-acoustic-sessions-800.webp");
+
+    // Loop-free error recovery: event photo -> category photo -> universal fallback
+    fireEvent.error(img);
+    expect(img).toHaveAttribute("src", "/images/categories/concert-800.webp");
+    fireEvent.error(img);
+    expect(img).toHaveAttribute("src", "/images/branding/universal-fallback-800.webp");
+    fireEvent.error(img);
+    expect(img).toHaveAttribute("src", "/images/branding/universal-fallback-800.webp");
   });
 
   it("UX-004 & UX-005: exposes aria-pressed category controls, removable filter chips, and syncs search input on URL back/forward navigation", async () => {

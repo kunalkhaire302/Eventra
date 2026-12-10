@@ -8,7 +8,11 @@ import { Calendar, CheckCircle2, MapPin, Printer, Ticket, XCircle } from "lucide
 import { useEffect, useState } from "react";
 import { Badge } from "../../components/ui/Badge.js";
 import { Button, LinkButton } from "../../components/ui/Button.js";
-import { getCategoryFallbackImage, resolveEventImage } from "../../lib/eventImages.js";
+import {
+  getCategoryFallbackImage,
+  getNextFallbackImage,
+  resolveEventImage,
+} from "../../lib/eventImages.js";
 
 export function TicketPass({
   booking,
@@ -22,10 +26,9 @@ export function TicketPass({
   onRequestCancel?: () => void;
 }) {
   const evt = booking.event;
-  const fallbackImg = evt ? getCategoryFallbackImage(evt.category) : "/images/events/other.svg";
   const resolvedImg = evt
-    ? resolveEventImage(evt.imageUrl, evt.category)
-    : "/images/events/other.svg";
+    ? resolveEventImage(evt.imageUrl, evt.category, "thumb")
+    : getCategoryFallbackImage("OTHER", "thumb");
   const [imgSrc, setImgSrc] = useState(resolvedImg);
 
   useEffect(() => {
@@ -75,9 +78,13 @@ export function TicketPass({
                   src={imgSrc}
                   alt={evt.name}
                   loading="lazy"
-                  width={1600}
-                  height={900}
-                  onError={() => setImgSrc(fallbackImg)}
+                  decoding="async"
+                  width={320}
+                  height={180}
+                  onError={() => {
+                    const next = getNextFallbackImage(imgSrc, evt.category, "thumb");
+                    if (next) setImgSrc(next);
+                  }}
                   className="h-full w-full object-cover"
                 />
               </div>

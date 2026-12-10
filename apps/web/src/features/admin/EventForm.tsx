@@ -355,11 +355,11 @@ export function EventForm({
             <FieldWrapper
               id="evt-image"
               label="Image URL (optional)"
-              hint="Leave blank to use Eventra's curated category artwork automatically."
+              hint="Leave blank to use Eventra's curated category photograph automatically. Invalid external URLs fall back cleanly."
             >
               <Input
                 id="evt-image"
-                placeholder="/images/events/conference.svg or https://..."
+                placeholder="/images/categories/conference.webp or https://..."
                 value={imageUrl}
                 onChange={(e) => {
                   setImageUrl(e.target.value);
