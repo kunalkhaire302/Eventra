@@ -298,13 +298,13 @@ npm run test:e2e          # End-to-end Playwright suite against local wrangler d
 npm run build             # Build SPA + dry-run Worker bundle
 ```
 
-### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Release & Live Staging Verification)
+### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Production & Staging Verification)
 - **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions) inside `workerd` + D1, including 4 parallel D1 concurrency tests.
 - **Frontend (`@eventra/web`)**: **29 / 29 passed** across 11 test files (**80.65% lines**, 79.94% stmts, 79.41% branches, 71.64% functions), including Eventra 2.0 UX regression (`AuditRegressions.test.tsx`), `eventImages.test.ts`, and digital pass / interaction tests (`AccessibilityAndInteractions.test.tsx`).
 - **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against both local `wrangler dev` (`19.7s`) and **live Cloudflare Staging** (`https://eventra-staging.kunalkhaire302.workers.dev`, Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`, `39.4s`), verifying Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `47/47` HTTP `200` WebP assets (`2,858,154` bytes served), all `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors.
 - **Live Staging Lighthouse & Performance**: `/login` scored **Performance `98`**, **Accessibility `100`**, Best Practices `96` (`LCP 1.0s`, `CLS 0`); authenticated `/events` scored **Performance `92`**, **Accessibility `100`**, **Best Practices `100`** (`LCP 2.5s`, `CLS 0.001`).
 - **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all `15` staging events.
-- **Production Smoke, Security & Observability**: Non-destructive live probes against `https://eventra.kunalkhaire302.workers.dev` passed `16/16`, production D1 verified `invariant_diff = 0`, and Cloudflare Telemetry reported `0` HTTP 500s and `0` log errors.
+- **Production Smoke, Assets & Observability**: Live Production (`https://eventra.kunalkhaire302.workers.dev`, Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`) passed **16 / 16** non-destructive API & security probes, served **47 / 47** WebP assets (`2,858,154` bytes, HTTP `200`), maintained **`invariant_diff = 0`** across all `7` production events in `eventra-production-db`, and showed **`0` issues / `0` 5xx errors** in Cloudflare Workers Observability.
 
 Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md) and [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md).
 

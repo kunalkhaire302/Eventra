@@ -2,7 +2,8 @@
 
 **Verification Date:** 2026-12-11  
 **Workspace Target:** Eventra 2.0 (`apps/web`, `apps/api`, `packages/shared`, `e2e`)  
-**Live Staging Verified:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`; `7/7` HTTP concurrency, `3/3` remote E2E, `47/47` WebP assets served, `D1 invariant_diff = 0`, Lighthouse Perf `98` / A11y `100` on `/login` & Perf `92` / A11y `100` / BP `100` on `/events`)
+**Live Staging Verified:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`; `7/7` HTTP concurrency, `3/3` remote E2E, `47/47` WebP assets served, `D1 invariant_diff = 0`, Lighthouse Perf `98` / A11y `100` on `/login` & Perf `92` / A11y `100` / BP `100` on `/events`)  
+**Live Production Verified:** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`; `16/16` non-destructive smoke & security probes, `47/47` WebP assets HTTP `200` (`2,858,154` bytes), `event_count = 7`, `D1 invariant_diff = 0`, `0` telemetry issues or 5xx errors)
 
 ---
 
