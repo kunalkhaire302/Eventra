@@ -8,6 +8,7 @@ dist/
 build/
 .wrangler/
 worker-configuration.d.ts
+*.tsbuildinfo
 
 # Environment & secrets
 .env
