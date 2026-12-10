@@ -5,7 +5,9 @@ import { errorHandlerMiddleware } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
 import { securityHeadersMiddleware } from "./middleware/securityHeaders.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { createBookingsRouter } from "./modules/bookings/bookings.routes.js";
 import { createAdminRouter, createEventsRouter } from "./modules/events/events.routes.js";
+import { openApiSpec } from "./utils/openapi.js";
 
 export interface AppBindings {
   DB: D1Database;
@@ -51,8 +53,13 @@ export function createApp(getEnv: () => AppBindings): Express {
     }
   });
 
+  app.get("/api/openapi.json", (_req, res) => {
+    res.json(openApiSpec);
+  });
+
   app.use("/api/auth", createAuthRouter(getEnv));
   app.use("/api/events", createEventsRouter(getEnv));
+  app.use("/api/bookings", createBookingsRouter(getEnv));
   app.use("/api/admin", createAdminRouter(getEnv));
 
   app.use("/api/{*splat}", (_req, res) => {
