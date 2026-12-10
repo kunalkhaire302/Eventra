@@ -196,14 +196,14 @@ export function AdminEventsPage() {
           <div className="hidden overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-                  <th className="px-4 py-3.5">Code</th>
-                  <th className="px-4 py-3.5">Event &amp; Venue</th>
-                  <th className="px-4 py-3.5">Start</th>
-                  <th className="px-4 py-3.5">Price</th>
-                  <th className="px-4 py-3.5">Inventory</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5 text-right">Actions</th>
+                <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                  <th className="px-2.5 py-3">Code</th>
+                  <th className="px-2.5 py-3">Event &amp; Venue</th>
+                  <th className="px-2.5 py-3">Start</th>
+                  <th className="px-2.5 py-3">Price</th>
+                  <th className="px-2.5 py-3">Inventory</th>
+                  <th className="px-2.5 py-3">Status</th>
+                  <th className="px-2.5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -217,22 +217,29 @@ export function AdminEventsPage() {
 
                   return (
                     <tr key={evt.id} className="transition-colors hover:bg-[var(--color-bg)]/60">
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[var(--color-primary)]">
+                      <td
+                        className="max-w-[125px] truncate whitespace-nowrap px-2.5 py-3 font-mono text-xs font-semibold text-[var(--color-primary)] 2xl:max-w-none"
+                        title={evt.eventCode}
+                      >
                         {evt.eventCode}
                       </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-semibold text-[var(--color-fg)]">{evt.name}</p>
-                        <p className="text-xs text-[var(--color-fg-muted)]">
-                          {CATEGORY_LABELS[evt.category]} • {evt.venue}
-                        </p>
+                      <td className="px-2.5 py-3">
+                        <div className="max-w-[175px] 2xl:max-w-[260px]">
+                          <p className="truncate font-semibold text-[var(--color-fg)]" title={evt.name}>
+                            {evt.name}
+                          </p>
+                          <p className="truncate text-xs text-[var(--color-fg-muted)]" title={evt.venue}>
+                            {CATEGORY_LABELS[evt.category]} • {evt.venue}
+                          </p>
+                        </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[var(--color-fg-muted)]">
+                      <td className="whitespace-nowrap px-2.5 py-3 text-xs text-[var(--color-fg-muted)]">
                         {formatEventDateTime(evt.startsAt)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[var(--color-fg)] tabular-nums">
+                      <td className="whitespace-nowrap px-2.5 py-3 font-medium text-[var(--color-fg)] tabular-nums">
                         {formatInrFromMinor(evt.ticketPriceMinor)}
                       </td>
-                      <td className="w-36 px-4 py-3.5">
+                      <td className="w-24 px-2.5 py-3">
                         <div className="space-y-1">
                           <span className="block whitespace-nowrap text-xs font-semibold text-[var(--color-fg)] tabular-nums">
                             {evt.availableSeats} / {evt.totalSeats}
@@ -245,26 +252,26 @@ export function AdminEventsPage() {
                           />
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5">
+                      <td className="whitespace-nowrap px-2.5 py-3">
                         <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                       </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex justify-end gap-1.5">
+                      <td className="whitespace-nowrap px-2.5 py-3">
+                        <div className="flex justify-end gap-1">
                           <Link
                             to={`/events/${evt.id}`}
                             aria-label={`View ${evt.name}`}
                             title="View public event"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                           >
-                            <Eye className="h-4 w-4" aria-hidden="true" />
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
                           <Link
                             to={`/admin/events/${evt.id}/edit`}
                             aria-label={`Edit ${evt.name}`}
                             title="Edit event"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                           >
-                            <Edit className="h-4 w-4" aria-hidden="true" />
+                            <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
                           <Button
                             size="sm"
@@ -272,18 +279,21 @@ export function AdminEventsPage() {
                             disabled={state === "STARTED"}
                             onClick={() => setSeatsTarget(evt)}
                             aria-label={`Add seats to ${evt.name}`}
+                            title="Add seats"
+                            className="min-h-8 w-8 p-0! 2xl:w-auto 2xl:px-2.5! text-xs"
                           >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            Seats
+                            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span className="hidden 2xl:inline">Seats</span>
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => setDeleteTarget(evt)}
                             aria-label={`Delete ${evt.name}`}
-                            className="text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]/50"
+                            title="Delete event"
+                            className="min-h-8 w-8 p-0! text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]/50"
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           </Button>
                         </div>
                       </td>

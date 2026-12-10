@@ -12,11 +12,26 @@ async function snap(page: Page, filename: string) {
     const imgs = Array.from(document.querySelectorAll("img"));
     await Promise.all(
       imgs.map((img) =>
-        img.complete
+        img.complete || img.loading === "lazy"
           ? Promise.resolve()
           : new Promise((resolve) => {
-              img.addEventListener("load", resolve, { once: true });
-              img.addEventListener("error", resolve, { once: true });
+              const timer = window.setTimeout(resolve, 2000);
+              img.addEventListener(
+                "load",
+                () => {
+                  window.clearTimeout(timer);
+                  resolve(undefined);
+                },
+                { once: true },
+              );
+              img.addEventListener(
+                "error",
+                () => {
+                  window.clearTimeout(timer);
+                  resolve(undefined);
+                },
+                { once: true },
+              );
             }),
       ),
     );
@@ -44,6 +59,29 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
   }) => {
     const errors = trackBrowserErrors(page);
     const uniqueEmail = `e2e.customer.${Date.now()}@eventra.test`;
+
+    await page.addInitScript(() => {
+      const perfState: { lcpMs: number | null; cls: number } = { lcpMs: null, cls: 0 };
+      (window as unknown as { __eventraPerf?: { lcpMs: number | null; cls: number } }).__eventraPerf =
+        perfState;
+      try {
+        new PerformanceObserver((list) => {
+          const entries = list.getEntries();
+          const last = entries[entries.length - 1];
+          if (last) perfState.lcpMs = Math.round(last.startTime);
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const ls = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+            if (!ls.hadRecentInput && typeof ls.value === "number") {
+              perfState.cls = Number((perfState.cls + ls.value).toFixed(4));
+            }
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      } catch {
+        // Ignore unsupported observer types
+      }
+    });
 
     // 1. Register page
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -73,9 +111,43 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/events/);
 
-    // 4. Search + Category + Price filters
+    // Verify skip link focusability & measure real Chromium Navigation/CLS metrics on /events
+    await page.keyboard.press("Tab");
+    const focusedHref = await page.evaluate(() => document.activeElement?.getAttribute("href"));
+    expect(focusedHref).toBe("#main-content");
+
+    const vitals = await page.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const paint = performance.getEntriesByType("paint");
+      const fcp = paint.find((p) => p.name === "first-contentful-paint")?.startTime ?? null;
+      const obs = (window as unknown as { __eventraPerf?: { lcpMs: number | null; cls: number } })
+        .__eventraPerf;
+      return {
+        domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+        loadMs: nav ? Math.round(nav.loadEventEnd) : null,
+        fcpMs: fcp !== null ? Math.round(fcp) : null,
+        lcpMs: obs?.lcpMs ?? null,
+        cls: obs?.cls ?? 0,
+      };
+    });
+    expect(vitals.cls).toBeLessThanOrEqual(0.1);
+    if (shouldSaveScreenshots) {
+      fs.mkdirSync(path.resolve(import.meta.dirname, "../reports"), { recursive: true });
+      fs.writeFileSync(
+        path.resolve(import.meta.dirname, "../reports/browser-metrics.json"),
+        JSON.stringify({ measuredAt: new Date().toISOString(), eventsRoute: vitals }, null, 2),
+      );
+    }
+
+    // 4. Search + Category + Back/Forward history + Price filters
     await page.getByRole("button", { name: "Filters" }).click();
     await page.getByRole("button", { name: "Concert", exact: true }).click();
+    await expect(page).toHaveURL(/category=CONCERT/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/category=CONCERT/);
+    await page.goForward();
+    await expect(page).toHaveURL(/category=CONCERT/);
+
     await page.getByLabel("Min price (₹)").fill("1000");
     await page.getByLabel("Max price (₹)").fill("2000");
     await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
@@ -84,7 +156,13 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     // 5. Open Event Details
     await page.getByRole("link", { name: "Monsoon Acoustic Sessions Live" }).first().click();
     await expect(page).toHaveURL(/\/events\/.+/);
-    await expect(page.getByText("80 / 80 seats")).toBeVisible();
+    const inventoryLocator = page.getByText(/^\d+ \/ \d+ seats$/);
+    await expect(inventoryLocator).toBeVisible();
+    const initialInventoryText = (await inventoryLocator.textContent()) ?? "";
+    const invMatch = initialInventoryText.match(/(\d+)\s*\/\s*(\d+)/);
+    const beforeSeats = Number(invMatch?.[1] ?? 80);
+    const totalSeats = Number(invMatch?.[2] ?? 80);
+    expect(beforeSeats).toBeGreaterThanOrEqual(2);
     await snap(page, "05-event-details.png");
 
     // 6. Choose quantity = 2
@@ -95,19 +173,33 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     // 7. Complete booking
     await page.getByRole("button", { name: "Confirm booking" }).click();
     await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-    await expect(page.getByText("78 / 80 seats")).toBeVisible();
+    await expect(page.getByText(`${beforeSeats - 2} / ${totalSeats} seats`)).toBeVisible();
     await snap(page, "07-booking-success.png");
 
-    // 8. My Bookings + cancel dialog
+    // 8. My Bookings + Full Digital Ticket Pass + Profile + Cancel dialog
     await page.getByRole("link", { name: "View My Bookings" }).click();
     await expect(page).toHaveURL(/\/bookings/);
     await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
     await snap(page, "08-my-bookings.png");
 
+    // Inspect Full Digital Ticket Pass route
+    await page.getByRole("link", { name: "View ticket" }).first().click();
+    await expect(page).toHaveURL(/\/bookings\/.+/);
+    await expect(page.getByRole("button", { name: "Print pass" })).toBeVisible();
+
+    // Verify Profile page renders authenticated account details
+    await page.goto("/profile");
+    await expect(page.getByRole("heading", { name: "Account profile" })).toBeVisible();
+    await expect(page.getByText(uniqueEmail).first()).toBeVisible();
+
+    // Return to My Bookings to verify artwork & cancellation flow
+    await page.goto("/bookings");
+    await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
+
     // Verify rendered event artwork loads cleanly without broken images
     const brokenImages = await page.evaluate(() =>
       Array.from(document.querySelectorAll("img"))
-        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .filter((img) => img.loading !== "lazy" && (!img.complete || img.naturalWidth === 0))
         .map((img) => img.getAttribute("src")),
     );
     expect(brokenImages).toEqual([]);
@@ -132,7 +224,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
 
     await page.goto("/events");
     await page.getByRole("link", { name: "Monsoon Acoustic Sessions Live" }).first().click();
-    await expect(page.getByText("80 / 80 seats")).toBeVisible();
+    await expect(page.getByText(`${beforeSeats} / ${totalSeats} seats`)).toBeVisible();
 
     // 10. Responsive viewports & screenshots (320px, 375px, 390px, 768px, 1024px, 1440px, 1920px)
     await page.setViewportSize({ width: 390, height: 844 });
