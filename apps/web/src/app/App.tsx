@@ -1,0 +1,128 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AdminLayout } from "../components/layout/AdminLayout.js";
+import { CustomerLayout } from "../components/layout/CustomerLayout.js";
+import { ToastProvider } from "../components/ui/Toast.js";
+import { AuthProvider } from "../features/auth/AuthContext.js";
+import { BookingDetailsPage } from "../pages/BookingDetailsPage.js";
+import { BookingsPage } from "../pages/BookingsPage.js";
+import { EventDetailsPage } from "../pages/EventDetailsPage.js";
+import { EventsPage } from "../pages/EventsPage.js";
+import { LoginPage } from "../pages/LoginPage.js";
+import { NotFoundPage } from "../pages/NotFoundPage.js";
+import { ProfilePage } from "../pages/ProfilePage.js";
+import { RegisterPage } from "../pages/RegisterPage.js";
+import { ProtectedRoute } from "../routes/ProtectedRoute.js";
+
+const AdminDashboardPage = lazy(() =>
+  import("../pages/admin/AdminDashboardPage.js").then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
+);
+const AdminEventsPage = lazy(() =>
+  import("../pages/admin/AdminEventsPage.js").then((m) => ({ default: m.AdminEventsPage })),
+);
+const AdminEventNewPage = lazy(() =>
+  import("../pages/admin/AdminEventNewPage.js").then((m) => ({
+    default: m.AdminEventNewPage,
+  })),
+);
+const AdminEventEditPage = lazy(() =>
+  import("../pages/admin/AdminEventEditPage.js").then((m) => ({
+    default: m.AdminEventEditPage,
+  })),
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 20_000,
+      refetchOnWindowFocus: true,
+    },
+  },
+});
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[240px] items-center justify-center text-sm text-[#65716D]">
+      Loading view...
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Navigate to="/events" replace />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <CustomerLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/events/:id" element={<EventDetailsPage />} />
+                <Route path="/bookings" element={<BookingsPage />} />
+                <Route path="/bookings/:id" element={<BookingDetailsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route
+                  index
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <AdminDashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="events"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <AdminEventsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="events/new"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <AdminEventNewPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="events/:id/edit"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <AdminEventEditPage />
+                    </Suspense>
+                  }
+                />
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </QueryClientProvider>
+  );
+}
