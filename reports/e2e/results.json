@@ -57,7 +57,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 60000,
         "use": {
-          "baseURL": "http://127.0.0.1:8790",
+          "baseURL": "https://eventra-staging.kunalkhaire302.workers.dev",
           "channel": "chrome",
           "trace": "retain-on-failure",
           "screenshot": "only-on-failure"
@@ -129,12 +129,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8601,
+                      "duration": 17026,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T21:15:30.210Z",
+                      "startTime": "2026-12-10T21:35:36.629Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -163,12 +163,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6881,
+                      "duration": 13983,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T21:15:39.368Z",
+                      "startTime": "2026-12-10T21:35:54.226Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -197,12 +197,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2213,
+                      "duration": 6090,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T21:15:46.276Z",
+                      "startTime": "2026-12-10T21:36:08.272Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -222,8 +222,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-10T21:15:29.342Z",
-    "duration": 19717.241,
+    "startTime": "2026-12-10T21:35:35.728Z",
+    "duration": 39428.609,
     "expected": 3,
     "skipped": 0,
     "unexpected": 0,

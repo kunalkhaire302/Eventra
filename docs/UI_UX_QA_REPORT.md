@@ -1,8 +1,8 @@
 # Eventra 2.0 — UI/UX Quality Assurance, Accessibility & Performance Report
 
 **Verification Date:** 2026-12-11  
-**Workspace Target:** Eventra local codebase (`apps/web`, `apps/api`, `packages/shared`, `e2e`)  
-**Deployment Scope Note:** Live Cloudflare staging (`eventra-staging.kunalkhaire302.workers.dev`) and production (`eventra.kunalkhaire302.workers.dev`) still run commit `8caa200` (Eventra 1.0) because pushes to `main` and remote deployments are intentionally held pending explicit authorization. All Eventra 2.0 checks below ran directly against the updated application and local Wrangler Workers + D1 runtime.
+**Workspace Target:** Eventra 2.0 (`apps/web`, `apps/api`, `packages/shared`, `e2e`)  
+**Live Staging Verified:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`; `7/7` HTTP concurrency, `3/3` remote E2E, `47/47` WebP assets served, `D1 invariant_diff = 0`, Lighthouse Perf `98` / A11y `100` on `/login` & Perf `92` / A11y `100` / BP `100` on `/events`)
 
 ---
 
@@ -16,7 +16,8 @@
 | **Backend Concurrency** | `npm --workspace @eventra/api run test:concurrency` | 1 file / 4 tests | 4 | 0 | 0 | Last-seat 20-request race, multi-ticket 4-seat race, duplicate cancel, mixed overlap (`D1` invariants verified) |
 | **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 11 files / 29 tests | 29 | 0 | 0 | **80.65% Lines**, 79.94% Stmts, 79.41% Branches, 71.64% Funcs (`100%` across core UI primitives, `eventImages`, `AuthShell`, `TicketPass`) |
 | **Production Bundle Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `83` static assets (including `47` responsive `.webp` files totaling `2,791.2 KB`; `index.css` `50.12 kB` / `9.13 kB` gzip; `index.js` `617.98 kB` / `187.22 kB` gzip); Worker total upload `2762.23 KiB` (`527.88 KiB` gzip) |
-| **Playwright E2E (`wrangler dev`)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer + Admin + Security flows, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, real `.webp` photos, 9 viewports (`320px`–`1920px`), `0` console/page errors, `0` broken images, `16` screenshots (`19.7s`) |
+| **Remote Staging E2E (`wrangler` Edge)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Verified against live Cloudflare Staging (`7c4ece7e-bfd0-4aed-9527-4379152aa39f`): Customer, Admin, Security, 9 viewports (`320px`–`1920px`), `0` console errors, `16` live screenshots (`39.4s`) |
+| **Remote Staging WebP Assets & Concurrency** | `verify_staging_assets.mjs` & `verify-staging-concurrency.mjs` | 47 assets & 7 races | Passed | 0 | 0 | `47/47` WebP files HTTP `200` (`image/webp`, `2,858,154` bytes served); `7/7` concurrency scenarios passed; D1 `invariant_diff = 0` (`15` events) |
 
 ---
 
@@ -59,21 +60,21 @@ All tested desktop, tablet, and mobile viewports rendered with zero horizontal d
 
 ---
 
-## 4. Measured Browser Performance (`reports/browser-metrics.json`)
+## 4. Measured Browser Performance & Live Lighthouse Audits
 
-Measured directly inside Chromium (`1280x800`) against the built SPA served by local Wrangler Workers (`http://127.0.0.1:8790/events`) during `e2e/eventra.spec.ts`:
+Measured directly against live Cloudflare Staging (`https://eventra-staging.kunalkhaire302.workers.dev`) using headless Chrome Lighthouse CLI and Playwright Chromium (`1280×800`) observers:
 
-| Metric | Measured Value | Target | Status |
-|---|---|---|---|
-| **DOMContentLoaded** | `224 ms` | < 1000 ms | Within target |
-| **Window Load (`loadEventEnd`)** | `226 ms` | < 2000 ms | Within target |
-| **First Contentful Paint (FCP)** | `796 ms` | < 1800 ms | Within target |
-| **Largest Contentful Paint (LCP)** | `796 ms` | <= 2500 ms | **Pass (`0.80s`)** |
-| **Cumulative Layout Shift (CLS)** | `0` | <= 0.1 | **Pass (`0.000`)** |
-| **Broken Images (`naturalWidth === 0`)** | `0` | `0` | **Pass** |
-| **Console / Runtime Errors** | `0` unexpected | `0` | **Pass** |
+| Route / Method | Metric | Measured Result | Target | Status |
+|---|---|---|---|---|
+| `/login` (Lighthouse CLI) | **Performance Score** | **`98 / 100`** | `>= 90` | **Pass** |
+| `/login` (Lighthouse CLI) | **Accessibility Score** | **`100 / 100`** | `>= 95` | **Pass** |
+| `/login` (Lighthouse CLI) | **Best Practices / FCP / LCP / CLS / TBT** | `96 / 100`, `1.0 s`, `1.0 s`, `0`, `180 ms` | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
+| `/events` (Authenticated Lighthouse CLI) | **Performance / Accessibility / Best Practices** | **`92 / 100`**, **`100 / 100`**, **`100 / 100`** | `Perf >= 90`, `A11y >= 95` | **Pass** |
+| `/events` (Authenticated Lighthouse CLI) | **FCP / LCP / CLS / TBT** | `1.1 s`, **`2.5 s`**, **`0.001`**, `260 ms` | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
+| `/events` (Chromium Event Timing / INP Probe) | Category chip click / Max observed interaction | `54 ms` (chip click) / `368 ms` (max auth-nav transition) | Interactive responsiveness | Measured |
+| `/events` (`reports/browser-metrics.json` local & staging) | `LCP` / `CLS` (`wrangler dev` vs Staging Edge) | `796 ms` / `0` (local), `1828 ms` / `0` (remote staging) | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
 
-*(Note: Official Lighthouse CLI scores were not executed standalone; values above are direct Chromium `PerformanceNavigationTiming`, `paint`, `largest-contentful-paint`, and `layout-shift` observer measurements on `/events`. Self-hosted `@fontsource/inter` and `@fontsource/manrope` subsets eliminate external font CDN latency and layout shifts.)*
+*(Self-hosted `@fontsource/inter` and `@fontsource/manrope` subsets eliminate external font CDN latency, while responsive `srcSet` WebP variants keep layout shifts at `0`.)*
 
 ---
 

@@ -31,7 +31,7 @@ Ticket booking platforms face critical correctness and security invariants under
 
 ## 2. Product Screenshots
 
-*(Eventra 2.0 Midnight Botanical screenshots captured directly via Playwright against built Workers Static Assets under `wrangler dev`; before/after pairs live under [docs/screenshots/before/](docs/screenshots/before/) and [docs/screenshots/after/](docs/screenshots/after/).)*
+*(Eventra 2.0 Midnight Botanical screenshots captured directly via Playwright against live Cloudflare Staging (`https://eventra-staging.kunalkhaire302.workers.dev`); before/after pairs live under [docs/screenshots/before/](docs/screenshots/before/) and [docs/screenshots/after/](docs/screenshots/after/).)*
 
 | Event Discovery | Event Details & Booking |
 |---|---|
@@ -41,27 +41,27 @@ Ticket booking platforms face critical correctness and security invariants under
 |---|---|
 | ![My Bookings](docs/screenshots/08-my-bookings.png) | ![Admin Overview](docs/screenshots/10-admin-overview.png) |
 
-| Mobile Discovery (`375px`) | Mobile Booking (`390px`) |
+| Admin Table & Thumbnails | Mobile Booking (`390px`) |
 |---|---|
-| ![Mobile Discovery](docs/screenshots/15-mobile-discovery.png) | ![Mobile Booking](docs/screenshots/16-mobile-booking.png) |
+| ![Admin Event Management](docs/screenshots/11-admin-events-table.png) | ![Mobile Booking](docs/screenshots/16-mobile-booking.png) |
 
-All 16 captured Eventra 2.0 UI workflow screenshots live under [docs/screenshots/](docs/screenshots/) (with before/after comparison archives).
+All 16 captured Eventra 2.0 UI workflow screenshots live under [docs/screenshots/](docs/screenshots/) (with before/after archives) and all photographic licenses/credits are documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
 
 ---
 
 ## 3. Implemented Features
 
 ### Customer Portal
-- **Authentication**: Account registration (`USER` role only; public role escalation prevented), login, `GET /api/auth/me` session restoration, and cookie logout.
-- **Event Discovery & Server-Side Search**: Upcoming non-deleted events with debounced search by name/venue, category chips, date range filters, INR price range validation, availability toggle, deterministic sorting, and pagination (`/api/events/search`).
-- **Transactional Ticket Booking**: Two-column desktop / single-column mobile booking experience with quantity stepper, dynamic INR total calculation, duplicate-submission locking, real server-generated booking references, and instant inventory refresh.
-- **Personal Booking History & Cancellation**: Upcoming, past, and cancelled views (`/bookings`, `/bookings/:id`), historical total price preservation, and owner-only cancellation dialog restoring seats atomically before event start.
-- **Account Profile**: Displays authenticated user metadata (`/profile`).
+- **Editorial Authentication (`/login`, `/register`)**: Split-screen Midnight Botanical experience with real concert stage photography, `USER` registration (public role escalation blocked), login, `GET /api/auth/me` session restoration, and cookie logout.
+- **Event Discovery & Server-Side Search (`/events`)**: Upcoming non-deleted events with real photography (`320w`/`800w`/`1600w` responsive WebP + 3-tier fallback), debounced search synchronized cleanly with browser Back/Forward history, `aria-pressed` category chips, dismissible active filter chips, date & INR price range validation, availability toggle, deterministic sorting, and pagination (`/api/events/search`).
+- **Transactional Ticket Booking (`/events/:id`)**: Breadcrumbs, high-res cover photography, capacity progress indicator, bounded sticky reservation panel (`lg:max-h-[calc(100dvh-7rem)]`), quantity stepper, dynamic INR total calculation, duplicate-submission locking, real server-generated booking references, and instant inventory refresh.
+- **Digital Ticket Passes & Booking History (`/bookings`, `/bookings/:id`)**: Perforated digital ticket cards (`TicketPass`) with `@media print` support, upcoming/past/cancelled tabs, preserved historical pricing snapshots, and owner-only cancellation dialog restoring seats atomically before event start.
+- **Account Profile (`/profile`)**: Displays authenticated identity metadata and granted RBAC permissions.
 
 ### Administrator Portal
-- **Operations Overview (`/admin`)**: Real database-derived metrics (total non-deleted events, upcoming events, sold-out upcoming events, confirmed ticket count, available ticket inventory).
-- **Event Management (`/admin/events`)**: Searchable, category-filterable management table with responsive mobile cards.
-- **Create & Edit Events (`/admin/events/new`, `/admin/events/:id/edit`)**: Enforces globally unique trimmed/uppercased `eventCode`, integer INR paise pricing, future start validation, and historical booking price preservation.
+- **Operations Overview (`/admin`)**: Real database-derived KPI cards, upcoming seat occupancy utilization bars, category distribution bars, and low-inventory attention alerts.
+- **Event Management (`/admin/events`)**: Searchable, category-filterable management table with compact event thumbnails, responsive mobile card view, and unified empty/error recovery states.
+- **Create & Edit Events (`/admin/events/new`, `/admin/events/:id/edit`)**: Five-section form with live `<EventCard>` preview, `beforeunload` unsaved-change protection, unique uppercase-normalized `eventCode`, integer INR paise pricing, future start validation, and historical booking price preservation.
 - **Atomic Seat Additions & Safe Deletion**: Dedicated `AddSeatsDialog` (live capacity preview) and `DeleteEventDialog` (blocks deletion when confirmed bookings exist; otherwise soft-deletes while preserving cancelled history).
 
 ---
@@ -298,11 +298,12 @@ npm run test:e2e          # End-to-end Playwright suite against local wrangler d
 npm run build             # Build SPA + dry-run Worker bundle
 ```
 
-### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Local Verification & Baseline Remote Evidence)
+### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Release & Live Staging Verification)
 - **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions) inside `workerd` + D1, including 4 parallel D1 concurrency tests.
 - **Frontend (`@eventra/web`)**: **29 / 29 passed** across 11 test files (**80.65% lines**, 79.94% stmts, 79.41% branches, 71.64% functions), including Eventra 2.0 UX regression (`AuditRegressions.test.tsx`), `eventImages.test.ts`, and digital pass / interaction tests (`AccessibilityAndInteractions.test.tsx`).
-- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against local `wrangler dev` (`19.7s`) across Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, real local `.webp` photography across all `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors (Chromium `/events` `LCP = 796ms`, `CLS = 0`). *(Eventra 1.0 baseline commit `8caa200` was additionally verified `3/3` on live Cloudflare Staging and `7/7` HTTP concurrency; Eventra 2.0 awaits explicit deployment authorization before updating staging/production workers.)*
-- **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all staging events.
+- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against both local `wrangler dev` (`19.7s`) and **live Cloudflare Staging** (`https://eventra-staging.kunalkhaire302.workers.dev`, Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`, `39.4s`), verifying Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `47/47` HTTP `200` WebP assets (`2,858,154` bytes served), all `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors.
+- **Live Staging Lighthouse & Performance**: `/login` scored **Performance `98`**, **Accessibility `100`**, Best Practices `96` (`LCP 1.0s`, `CLS 0`); authenticated `/events` scored **Performance `92`**, **Accessibility `100`**, **Best Practices `100`** (`LCP 2.5s`, `CLS 0.001`).
+- **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all `15` staging events.
 - **Production Smoke, Security & Observability**: Non-destructive live probes against `https://eventra.kunalkhaire302.workers.dev` passed `16/16`, production D1 verified `invariant_diff = 0`, and Cloudflare Telemetry reported `0` HTTP 500s and `0` log errors.
 
 Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md) and [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md).

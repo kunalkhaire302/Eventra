@@ -1,9 +1,9 @@
 # Eventra — Automated Test & Verification Report
 
-- **Execution Date:** 2026-12-11 (Eventra 2.0 Local UI/UX & Full-Stack Verification; Baseline 1.0 Remote Deployments Verified 2026-12-10)
-- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Live Cloudflare Workers Baseline (`eventra-staging` & `eventra`) + Remote Cloudflare D1
-- **Live Staging URL (Baseline 1.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `b1c9ad7d-83f5-448e-8a4c-65cd7ee55af9`)
-- **Live Production URL (Baseline 1.0):** `https://eventra.kunalkhaire302.workers.dev` (Version `d289feb9-3b1b-4291-b4b6-6972dd25745d`)
+- **Execution Date:** 2026-12-11 (Eventra 2.0 Full UI/UX Redesign, Real Photography & Live Cloudflare Staging Verification)
+- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Live Cloudflare Staging (`eventra-staging`, Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`) + Remote D1
+- **Live Staging URL:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`)
+- **Live Production URL (Pending Eventra 2.0 Promotion):** `https://eventra.kunalkhaire302.workers.dev` (Baseline `d289feb9-3b1b-4291-b4b6-6972dd25745d`)
 
 ---
 
@@ -13,9 +13,9 @@
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
 | **Frontend (React + RTL — Eventra 2.0)** | `npm --workspace @eventra/web run test:coverage` | 29 | 29 | 0 | 0 | **80.65% Lines**, 79.94% Stmts, 79.41% Branches, 71.64% Functions (`reports/frontend/index.html`) |
-| **End-to-End Browser (Eventra 2.0 Local Worker)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, real WebP photography, 9 viewports (`320px`–`1920px`), `LCP = 796ms`, `CLS = 0` (`19.7s`) |
-| **End-to-End Browser (Baseline 1.0 Remote Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e` | 3 | 3 | 0 | 0 | Baseline 1.0 verification across remote staging Workers + D1 (`37.3s`) |
-| **Parallel HTTP Concurrency (Local & Remote Staging)** | `scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified against both local `wrangler dev` and remote Cloudflare D1 Primary (`APAC`) |
+| **End-to-End Browser (Eventra 2.0 Live Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, real WebP photos, 9 viewports (`320px`–`1920px`), `LCP = 1828ms`, `CLS = 0` (`39.4s`) |
+| **Live Staging WebP Assets & Lighthouse Audit** | `verify_staging_assets.mjs` & headless Chrome Lighthouse CLI | 47 assets & 2 routes | Passed | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); `/login` Perf **`98`**, A11y **`100`**, BP `96`; `/events` Perf **`92`**, A11y **`100`**, BP **`100`** (`LCP 2.5s`, `CLS 0.001`) |
+| **Parallel HTTP Concurrency (Remote Staging)** | `scripts/verify-staging-concurrency.mjs` (`eventra-staging`) | 7 scenarios | 7 | 0 | 0 | Verified over live HTTPS against remote `eventra-staging-db` (`15` events, `invariant_diff = 0`) |
 | **Non-Destructive Production Smoke & Security** | `https://eventra.kunalkhaire302.workers.dev` | 16 checks | 16 | 0 | 0 | Health, Ready, OpenAPI, SPA routing, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC 403, CSRF 403 |
 | **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 83 static assets (`47` WebP files; `527.88 KiB` Worker upload gzip) |
 

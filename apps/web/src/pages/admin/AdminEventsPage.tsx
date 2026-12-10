@@ -36,8 +36,8 @@ function EventThumb({ event }: { event: EventRecord }) {
     <img
       src={src}
       alt=""
-      loading="lazy"
-      decoding="async"
+      loading="eager"
+      decoding="sync"
       width={320}
       height={180}
       onError={() => {
