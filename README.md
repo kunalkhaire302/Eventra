@@ -359,4 +359,14 @@ This project demonstrates how AI can support modern software engineering workflo
 
 ### Personal Reflection
 
-[Add your own reflection here describing what you learned, which architectural decisions you understand, which implementation details you personally reviewed, and how you evaluated the AI-generated work.]
+Developing Eventra with AI assistance helped me appreciate the importance of software engineering practices beyond simply implementing functional features.
+
+One of the most important aspects of this project was understanding the challenges associated with concurrent ticket booking, atomic database operations, inventory management and duplicate cancellation prevention. A booking system must maintain data consistency even when multiple users perform operations simultaneously.
+
+The transition from PostgreSQL to Cloudflare D1 also highlighted the importance of adapting architectural decisions to infrastructure constraints without compromising core business requirements.
+
+Using ChatGPT and Google Antigravity accelerated architectural planning, implementation, testing, debugging and deployment. The development workflow emphasized Test-Driven Development, automated regression testing, database integrity checks and remote concurrency verification.
+
+My main takeaway from this project is that AI-generated code should not automatically be considered correct. Its reliability must be evaluated through meaningful tests, security checks, architectural reasoning and actual execution.
+
+Going forward, I intend to continue using AI as an engineering assistant while strengthening my own ability to understand, evaluate, maintain and improve the systems developed with its assistance.
