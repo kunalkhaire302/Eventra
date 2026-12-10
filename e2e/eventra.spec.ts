@@ -142,6 +142,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
 
     await page.goto("/events");
     await expect(page.getByRole("heading", { name: "Find your next experience." })).toBeVisible();
+    await expect(page.getByText("India Edge & Cloud Systems Summit")).toBeVisible();
     await page.setViewportSize({ width: 375, height: 812 });
     await snap(page, "15-mobile-discovery.png");
     for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
@@ -301,10 +302,12 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.goto("/events");
     await page.getByRole("button", { name: /Second User/i }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login/);
 
     await page.getByLabel("Email address").fill(userEmail);
     await page.getByLabel("Password", { exact: true }).fill(userPassword);
     await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/events/);
     await page.goto("/bookings");
     await expect(page.getByText("EVT-SEED001")).toBeVisible();
 

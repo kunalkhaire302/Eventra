@@ -6,6 +6,19 @@ Eventra is a full-stack Event Ticket Booking System built for the **Incubyte Sof
 
 ---
 
+## Live Deployments
+
+| Environment | URL | Status | Purpose |
+|---|---|---|---|
+| **Production** | https://eventra.kunalkhaire302.workers.dev | Live & Verified | Public single-origin SPA + API + `eventra-production-db` |
+| **Staging** | https://eventra-staging.kunalkhaire302.workers.dev | Live & Verified | Isolated evaluator staging + admin demo + concurrency verification |
+
+### Evaluator Login Instructions
+- **Customer Evaluation (Production & Staging)**: Sign in at `/login` with `alex@eventra.local` / `UserPass123!`, or register a new customer account at `/register`.
+- **Administrator Evaluation (Staging Only)**: Sign in on staging (`https://eventra-staging.kunalkhaire302.workers.dev/login`) with `admin@eventra.local` / `AdminPass123!` to access `/admin`, create/edit/delete events, and add seat inventory. *(Production administrator credentials are never published; staging is the dedicated isolated environment for admin evaluation.)*
+
+---
+
 ## 1. Problem Statement
 
 Ticket booking platforms face critical correctness and security invariants under concurrent load:
@@ -17,6 +30,8 @@ Ticket booking platforms face critical correctness and security invariants under
 ---
 
 ## 2. Product Screenshots
+
+*(Captured directly via Playwright against the deployed staging application.)*
 
 | Event Discovery | Event Details & Booking |
 |---|---|
@@ -56,7 +71,7 @@ All 16 captured UI workflow screenshots live under [docs/screenshots/](docs/scre
 - **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React, Radix UI primitives, self-hosted `@fontsource/inter` & `@fontsource/manrope` (Latin subsets)
 - **Backend**: Node.js LTS compatibility on Cloudflare Workers (`httpServerHandler` from `cloudflare:node`), Express.js, TypeScript, Zod request validation, `jose` HS256 JWT HTTP-only cookies, Web Crypto `PBKDF2-HMAC-SHA256` (`100,000` iterations + `timingSafeEqual`), structured JSON request logging, OpenAPI 3.1 JSON (`/api/openapi.json`)
 - **Database**: Cloudflare D1 (SQLite engine), Drizzle ORM schema + parameterized D1 SQL, SQLite `CHECK` constraints, `UNIQUE` constraints, and SQL triggers (`0001`–`0005`)
-- **Testing & Tooling**: Vitest + `@cloudflare/vitest-plugin` (`workerd` + local D1), React Testing Library, Playwright (Chrome), ESLint, Prettier, Wrangler CLI, GitHub Actions
+- **Testing & Tooling**: Vitest + `@cloudflare/vitest-plugin` (`workerd` + local D1), React Testing Library, Playwright, ESLint, Prettier, Wrangler CLI, GitHub Actions
 
 ---
 
@@ -93,7 +108,7 @@ sequenceDiagram
     Browser->>API: Subsequent mutations include Cookie + X-Requested-With: Eventra
 ```
 
-For full architectural specs, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/API.md](docs/API.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
+For full architectural specs, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/API.md](docs/API.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
@@ -131,7 +146,7 @@ eventra/
 
 ---
 
-## 7. Local Development & Verification Setup
+## 7. Local Development & Clean-Checkout Setup
 
 ### Prerequisites
 - Node.js `>= 22` (verified on `v24.18.0`) & npm (`v11.16.0`)
@@ -146,10 +161,10 @@ cp .dev.vars.example .dev.vars
 
 Edit `.dev.vars` to set a development `JWT_SECRET` (minimum 32 characters) and `APP_ORIGIN` (`http://localhost:5173` for `npm run dev`, or `http://127.0.0.1:8787` when running standalone `wrangler dev`). Never commit `.dev.vars` or real production secrets.
 
-### Database Migrations, Seed & Startup
+### Clean-Install, Migrations, Seed & Startup
 
 ```bash
-# 1. Install workspace dependencies
+# 1. Install dependencies (automatically generates worker-configuration.d.ts via postinstall)
 npm install
 
 # 2. Apply SQL migrations to local Cloudflare D1
@@ -169,7 +184,7 @@ npm run dev
 | **Administrator** | `admin@eventra.local` | `AdminPass123!` |
 | **Customer** | `alex@eventra.local` | `UserPass123!` |
 
-*(You can also register fresh `USER` accounts anytime at `/register`. Seeded event start dates are generated relative to seed time so upcoming/nearly-sold-out/sold-out/past states stay active.)*
+*(You can also register fresh `USER` accounts anytime at `/register`. Seeded event start dates are generated relative to seed time so upcoming, limited-seat, sold-out, and past states remain active.)*
 
 ---
 
@@ -273,56 +288,29 @@ This repository was developed using Red-Green-Refactor cycles (see `git log --on
 ```bash
 npm run lint              # ESLint check across all workspaces
 npm run format:check      # Prettier formatting check
-npm run typecheck         # TypeScript strict check across shared, api, web
+npm run typecheck         # Generates cf:types + TypeScript strict check across shared, api, web
 npm run test              # Backend + frontend Vitest suites
 npm run test:unit         # Backend unit + frontend RTL tests
 npm run test:integration  # Backend Workers/D1 integration suite
 npm run test:concurrency  # Backend parallel D1 concurrency suite
 npm run test:coverage     # Full coverage generation -> reports/backend & reports/frontend
-npm run test:e2e          # End-to-end Playwright Chrome suite against local wrangler dev
+npm run test:e2e          # End-to-end Playwright suite against local wrangler dev
 npm run build             # Build SPA + dry-run Worker bundle
 ```
 
 ### Latest Verified Test Results (`2026-12-10`)
-- **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions). Includes 4 real D1 concurrency tests.
+- **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions) inside `workerd` + D1.
 - **Frontend (`@eventra/web`)**: **18 / 18 passed** across 8 test files (**80.36% lines**, 79.54% stmts, 75.62% branches, 70.00% functions).
-- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** (`33.2s` in Chrome against `wrangler dev` + local D1, `0` console/page errors).
-- **HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** against local `wrangler dev`.
-- **Static Checks & Build**: `npm run typecheck`, `npm run lint`, and `npm run build` all passed with `0` errors.
+- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against both local `wrangler dev` (`26.8s`) and live **Cloudflare Staging** (`37.3s`), verifying Customer, Admin, Security, Escape-key dismissal, broken-image checks, and `320px`–`1920px` viewports with `0` unexpected console/page errors.
+- **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all staging events.
+- **Production Smoke, Security & Observability**: Non-destructive live probes against `https://eventra.kunalkhaire302.workers.dev` passed `16/16`, production D1 verified `invariant_diff = 0`, and Cloudflare Telemetry reported `0` HTTP 500s and `0` log errors.
 
 Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md).
 
 ---
 
-## 11. Cloudflare Deployment Guide
+## 11. Known Limitations & Trade-Offs
 
-Cloudflare D1 databases have been provisioned in `wrangler.jsonc`:
-- **Staging D1**: `eventra-staging-db` (`37127a90-b117-4ba1-a68e-c485c36ea1c7`) — remote migrations (`0001`–`0005`) and demo seed applied & verified (`invariant_diff = 0`).
-- **Production D1**: `eventra-production-db` (`df624e8b-68ec-485b-9d6b-6ceec729b5dd`) — provisioned; awaiting migration & Worker deploy.
-
-Once authenticated locally with Cloudflare (`npx wrangler login`):
-
-```bash
-# Staging
-npm run db:migrate:staging
-npx wrangler secret put JWT_SECRET --env staging
-npm run deploy:staging
-BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs
-E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e
-
-# Production
-npm run db:migrate:production
-npx wrangler secret put JWT_SECRET --env production
-npm run deploy:production
-```
-
-Observability logs (`head_sampling_rate: 1`) and traces (`head_sampling_rate: 0.1`) are enabled in `wrangler.jsonc`; inspect live Worker logs via `npx wrangler tail --env production`.
-
----
-
-## 12. Known Limitations & Trade-Offs
-
-- **Remote Worker Deployment Pending Local CLI Auth**: Staging and production Worker uploads (`npm run deploy:staging` / `npm run deploy:production`) could not be executed by the agent because `npx wrangler whoami` returned unauthenticated on the local shell; live `.workers.dev` URLs will become active once `npx wrangler login` is executed.
 - **PBKDF2 Iteration Cap on Workers**: Cloudflare Workers' Web Crypto runtime caps `PBKDF2` at `100,000` iterations (`NotSupportedError` above 100k), whereas OWASP recommends 600k for PBKDF2-SHA256 (`docs/DECISIONS.md` ADR-003).
 - **Stateless JWT Logout**: `/api/auth/logout` clears the HTTP-only cookie; without a server-side token blocklist table, an extracted JWT remains valid until its 24-hour `exp` (`docs/DECISIONS.md` ADR-004).
 - **No Online Payment Collection**: Consistent with the Incubyte specification, bookings record INR prices without payment processing or monetary refunds on cancellation.
@@ -333,18 +321,19 @@ Observability logs (`head_sampling_rate: 1`) and traces (`head_sampling_rate: 0.
 
 ### Tools Used
 - **ChatGPT**: Used initially to produce the structured specification and Master Development Prompt for Eventra.
-- **Google Antigravity**: Used throughout architecture design, Cloudflare D1/Workers infrastructure provisioning, Red-Green-Refactor implementation, React frontend creation, automated testing, screenshot inspection, and documentation.
+- **Google Antigravity**: Used throughout architecture design, Cloudflare D1/Workers infrastructure provisioning and deployment, Red-Green-Refactor implementation, React frontend creation, automated testing, live staging concurrency verification, screenshot inspection, and documentation.
 
 ### How Each Tool Contributed
-- **Infrastructure Adaptation**: Antigravity adapted the original PostgreSQL/Docker plan into a single-origin Cloudflare Workers + D1 + Workers Static Assets architecture (`wrangler.jsonc`, `httpServerHandler` from `cloudflare:node`, Drizzle + SQLite triggers), and provisioned/migrated/seeded remote `eventra-staging-db`.
+- **Infrastructure Adaptation**: Antigravity adapted the original PostgreSQL/Docker plan into a single-origin Cloudflare Workers + D1 + Workers Static Assets architecture (`wrangler.jsonc`, `httpServerHandler` from `cloudflare:node`, Drizzle + SQLite triggers), provisioned staging & production D1 databases, applied migrations, and deployed both `eventra-staging` and `eventra`.
 - **TDD Implementation**: Antigravity authored test suites before feature implementations across `apps/api/tests` (Vitest + `@cloudflare/vitest-plugin`) and `apps/web/src/tests` (React Testing Library), committed in Red-Green-Refactor order with `Co-authored-by: Google Antigravity <AI@users.noreply.github.com>`.
-- **Browser & Visual Verification**: Antigravity authored and ran `e2e/eventra.spec.ts` (Playwright) and visually inspected captured screenshots under `docs/screenshots/`.
+- **Browser, Clean-Checkout & Visual Verification**: Antigravity authored and ran `e2e/eventra.spec.ts` (Playwright) against both local and deployed staging environments, inspected live screenshots, and ran clean-checkout setup verification.
 
 ### Validation & Problems Identified/Corrected
 - **Workers Password Hashing Limit**: Initial `bcryptjs` cost-10 design risked exceeding Cloudflare Workers Free Plan CPU budgets, and PBKDF2 > 100k iterations fails in `workerd`. Replaced with native Web Crypto `PBKDF2-HMAC-SHA256` at `100,000` iterations + `timingSafeEqual`.
-- **Playwright UI & Layout Defects**: Visual inspection of initial E2E screenshots caught clipped table badges on desktop, loading-delay flicker on mobile booking cards, and an overlapping toast notification banner; these were fixed with `whitespace-nowrap`, explicit hydration waits, and non-overlapping toast offsets before re-running E2E.
-- **Windows Sandbox & Bundle Optimization**: Fixed Wrangler `XDG_CONFIG_HOME` permissions via `scripts/run-wrangler.mjs`, cleared proxy overrides for local E2E loopback in `scripts/run-e2e.mjs`, and switched `@fontsource` imports to Latin-only subsets (`apps/web/src/main.tsx`), halving static asset upload size.
-- **Validation**: All claimed behavior was verified directly against `npm run typecheck`, `npm run lint`, `npm run build`, `@cloudflare/vitest-plugin` API coverage (`96.06%` lines), RTL coverage (`80.36%` lines), Playwright E2E (`3/3`), and local `wrangler dev` HTTP concurrency (`7/7`).
+- **Remote Staging Latency & Screenshot Hydration Races**: Running Playwright E2E against live Cloudflare Workers exposed a missing post-login URL wait in the cross-user security test and an unhydrated skeleton capture in `15-mobile-discovery.png`. Fixed both in `e2e/eventra.spec.ts` and made `e2e/playwright.config.ts` CI-compatible.
+- **Clean-Checkout Missing Type Declarations**: Running a fresh `git clone` setup audit caught that `.gitignore`d `worker-configuration.d.ts` caused `tsc --noEmit` to fail until `npm run cf:types` ran. Added `postinstall`, updated `typecheck`, and added the typegen step to `.github/workflows/ci.yml`.
+- **Playwright UI & Bundle Defects**: Visual inspection of E2E screenshots caught clipped table badges on desktop and an overlapping toast notification banner; fixed with `whitespace-nowrap` and adjusted toast offsets. Switched `@fontsource` imports to Latin-only subsets (`apps/web/src/main.tsx`), halving static asset upload size.
+- **Validation**: All claimed behavior was verified directly against `npm run typecheck`, `npm run lint`, `npm run build`, `@cloudflare/vitest-plugin` API coverage (`96.06%` lines), RTL coverage (`80.36%` lines), live staging Playwright E2E (`3/3`), live staging HTTP concurrency (`7/7`), production smoke checks, and Cloudflare telemetry.
 
 ### Personal Review & Submission Notes
 - *[Candidate Reflection Required Before Submission: Describe which sections, architectural decisions, or code paths you personally reviewed, tested, or modified, and how AI affected your workflow.]*

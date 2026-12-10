@@ -57,7 +57,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 60000,
         "use": {
-          "baseURL": "http://127.0.0.1:8790",
+          "baseURL": "https://eventra-staging.kunalkhaire302.workers.dev",
           "channel": "chrome",
           "trace": "retain-on-failure",
           "screenshot": "only-on-failure"
@@ -129,12 +129,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6312,
+                      "duration": 10600,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:20:57.393Z",
+                      "startTime": "2026-12-10T17:46:13.886Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -163,12 +163,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 15880,
+                      "duration": 19779,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:21:04.474Z",
+                      "startTime": "2026-12-10T17:46:25.115Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -178,7 +178,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-69418208b68e3df3935e",
               "file": "eventra.spec.ts",
-              "line": 158,
+              "line": 159,
               "column": 3
             },
             {
@@ -197,12 +197,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2428,
+                      "duration": 4656,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:21:20.386Z",
+                      "startTime": "2026-12-10T17:46:44.918Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -212,7 +212,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-52cec6ff8f4af561d7ab",
               "file": "eventra.spec.ts",
-              "line": 245,
+              "line": 246,
               "column": 3
             }
           ]
@@ -222,8 +222,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-10T17:20:56.640Z",
-    "duration": 26836.058,
+    "startTime": "2026-12-10T17:46:12.957Z",
+    "duration": 37307.568,
     "expected": 3,
     "skipped": 0,
     "unexpected": 0,

@@ -1,22 +1,24 @@
 # Eventra — Automated Test & Verification Report
 
 - **Execution Date:** 2026-12-10
-- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"`)
-- **Repository Commit Head:** Verified against workspace after commit `240f02f`
+- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Live Cloudflare Workers (`eventra-staging` & `eventra`) + Remote Cloudflare D1
+- **Live Staging URL:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `b1c9ad7d-83f5-448e-8a4c-65cd7ee55af9`)
+- **Live Production URL:** `https://eventra.kunalkhaire302.workers.dev` (Version `d289feb9-3b1b-4291-b4b6-6972dd25745d`)
 
 ---
 
 ## 1. Executive Summary
 
-| Suite | Command | Executed | Passed | Failed | Skipped | Coverage / Notes |
+| Suite | Target | Executed | Passed | Failed | Skipped | Coverage / Notes |
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
 | **Frontend (React + RTL)** | `npm --workspace @eventra/web run test:coverage` | 18 | 18 | 0 | 0 | **80.36% Lines**, 79.54% Stmts, 75.62% Branches, 70.00% Functions (`reports/frontend/index.html`) |
-| **End-to-End Browser (Playwright)** | `npm run test:e2e` | 3 | 3 | 0 | 0 | Customer, Admin & Security flows against `wrangler dev` + D1 (`33.2s`, `reports/e2e/html/index.html`) |
-| **Parallel HTTP Concurrency (Local Worker)** | `scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Run against live `wrangler dev` HTTP server (`http://127.0.0.1:8791`) |
-| **Static Type Checking** | `npm run typecheck` | 3 workspaces | Passed | 0 | 0 | Strict TypeScript (`shared`, `api`, `web`) |
-| **Linting** | `npm run lint` | Workspace-wide | Passed | 0 | 0 | ESLint flat config (`0` errors, `0` warnings) |
-| **Worker & Static Bundle Build** | `npm run build` | Client + Worker | Passed | 0 | 0 | 33 static assets; `2762.23 KiB` total / `527.88 KiB` gzip (`--dry-run`) |
+| **End-to-End Browser (Local Worker)** | `npm run test:e2e` | 3 | 3 | 0 | 0 | Customer, Admin, Security, 320px–1920px viewports (`26.8s`) |
+| **End-to-End Browser (Remote Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e` | 3 | 3 | 0 | 0 | Full Customer, Admin, Security, 320px–1920px viewports + live screenshot capture (`37.3s`) |
+| **Parallel HTTP Concurrency (Local Worker)** | `scripts/verify-staging-concurrency.mjs` (`127.0.0.1:8791`) | 7 scenarios | 7 | 0 | 0 | Verified against local `wrangler dev` + D1 |
+| **Parallel HTTP Concurrency (Remote Staging)** | `scripts/verify-staging-concurrency.mjs` (`eventra-staging`) | 7 scenarios | 7 | 0 | 0 | Verified over public HTTPS against remote Cloudflare D1 Primary (`APAC`) |
+| **Non-Destructive Production Smoke & Security** | `https://eventra.kunalkhaire302.workers.dev` | 16 checks | 16 | 0 | 0 | Health, Ready, OpenAPI, SPA routing, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC 403, CSRF 403 |
+| **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 33 static assets (`527.88 KiB` gzip) |
 
 ---
 
@@ -26,7 +28,7 @@ Command: `npm --workspace @eventra/api run test:coverage`
 
 - **Test Files:** 9 passed (9 total)
 - **Tests:** 36 passed (36 total)
-- **Duration:** `40.65s`
+- **Duration:** `18.79s`
 
 ### Breakdown by Module & Layer
 
@@ -41,10 +43,10 @@ Command: `npm --workspace @eventra/api run test:coverage`
    - `bookings.test.ts`: Transactional booking (`201`), exact remaining inventory booking, insufficient inventory / sold-out / past-event / boundary `startsAt <= now` rejections, non-positive/fractional quantity rejection, historical price snapshot preservation after admin price update, personal booking history (`/api/bookings/me`), owner-only cancellation (`/api/bookings/:id/cancel`), duplicate cancellation prevention (`409`), non-owner & admin-on-other-user cancellation rejection (`403`), post-start cancellation rejection (`409`), and retained cancelled booking records.
    - `security-and-edge-cases.test.ts`: OpenAPI `/api/openapi.json` validation, malformed JSON handling, HTTPS `Secure` cookie attribute, SQLite trigger invariant enforcement against direct mutations.
 3. **Database Concurrency Tests (`apps/api/tests/concurrency/bookings-concurrency.test.ts`, 4 tests)**:
-   - **Last-seat competition:** 20 simultaneous booking requests for 1 available seat -> exactly `1` `201 Created`, `19` `409` conflicts, `availableSeats === 0`.
-   - **Multi-ticket competition:** 5 seats with simultaneous 4-ticket requests -> exactly `1` succeeds, `availableSeats === 1`.
-   - **Concurrent duplicate cancellations:** Multiple simultaneous cancel requests -> inventory restored exactly once (`availableSeats` matches capacity), subsequent requests return `409`.
-   - **Mixed operation overlap:** Concurrent bookings, cancellations, `add-seats`, price updates, and soft-deletion -> invariant `totalSeats = availableSeats + sum(CONFIRMED tickets)` holds after every run.
+   - Last-seat competition (20 parallel bookings for 1 seat -> `1` winner, `19` conflicts, `0` remaining).
+   - Multi-ticket competition (5 seats, two simultaneous 4-ticket requests -> `1` winner, `1` remaining).
+   - Duplicate concurrent cancellations -> seats restored exactly once.
+   - Mixed operation overlap -> `totalSeats = availableSeats + sum(CONFIRMED tickets)` holds after every run.
 
 ### Backend Coverage Breakdown (`v8`)
 
@@ -66,7 +68,7 @@ Command: `npm --workspace @eventra/web run test:coverage`
 
 - **Test Files:** 8 passed (8 total)
 - **Tests:** 18 passed (18 total)
-- **Duration:** `25.81s`
+- **Duration:** `18.01s`
 - **Coverage:** **80.36% Lines**, 79.54% Statements, 75.62% Branches, 70.00% Functions (`reports/frontend/index.html`)
 
 ### Test Files Executed
@@ -83,43 +85,55 @@ Command: `npm --workspace @eventra/web run test:coverage`
 
 ## 4. End-to-End Browser Verification (`e2e/eventra.spec.ts`)
 
-Command: `npm run test:e2e` (starts `wrangler dev` with fresh local D1 migrations + idempotent demo seed)
+Verified both against local `wrangler dev` (`3/3` in `26.8s`) and live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `37.3s`):
 
-- **Browser Engine:** Chromium / Google Chrome (`channel: "chrome"`)
-- **Executed:** 3 tests | **Passed:** 3 | **Failed:** 0 | **Duration:** `33.2s`
+- **Browser Engine:** Google Chrome (`channel: "chrome"`; configured to use Playwright Chromium automatically in Linux CI)
 - **Console / Page Errors:** `0` unexpected `console.error` or `pageerror` events
+- **Responsive Breakpoints Checked:** `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`, `1920px` (zero horizontal overflow)
+- **Accessibility & Asset Integrity Verified:** Escape-key dialog dismissal, ARIA alert/dialog roles, zero broken `<img>` assets (`naturalWidth > 0`)
 
 ### Verified Scenarios
-1. **Customer End-to-End Flow:** Registration -> event discovery -> logout/login -> category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> seat decrement verification -> booking cancellation dialog -> seat restoration & browser reload persistence.
-2. **Administrator End-to-End Flow:** Admin login -> dashboard metrics & event management table -> create new event -> verify visibility in customer discovery -> edit event details -> atomic seat inventory addition -> duplicate event code rejection -> deletion block on event with confirmed bookings -> deletion of clean event -> responsive mobile viewport discovery (`375px`) & booking view (`390px`).
+1. **Customer End-to-End Flow:** Registration -> event discovery -> logout/login -> category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> Escape-key dismissal & confirmation of cancellation dialog -> seat restoration & browser reload persistence -> 320px–1920px responsive check.
+2. **Administrator End-to-End Flow:** Admin login -> dashboard metrics & event management table -> create new event -> verify visibility in customer discovery -> edit event details -> atomic seat inventory addition -> duplicate event code rejection -> deletion block on event with confirmed bookings -> deletion of clean event.
 3. **Security End-to-End Flow:** Customer login -> direct navigation to `/admin` denied -> direct `POST /api/events` rejected (`403`) -> cross-user booking cancellation attempt rejected (`403`) without altering seat inventory.
 
 ---
 
 ## 5. Parallel HTTP Concurrency Verification (`scripts/verify-staging-concurrency.mjs`)
 
-Executed via live HTTP `fetch` calls against local `wrangler dev` (`http://127.0.0.1:8791`):
+### Remote Staging Results (`https://eventra-staging.kunalkhaire302.workers.dev`, executed `2026-12-10T17:32:31Z`)
 
-| Scenario | Attempts / Operations | Outcome | Final Inventory State |
+| Scenario | Attempts / Operations | Remote Outcome | Final D1 State (`invariant_diff`) |
 |---|---|---|---|
-| Last-seat competition | 20 parallel `POST /book` (1 ticket) | `1` HTTP 201, `19` HTTP 409 | `0` seats remaining |
-| Multi-ticket competition | 2 parallel `POST /book` (4 tickets on 5 seats) | `1` HTTP 201, `1` HTTP 409 | `1` seat remaining |
-| Duplicate concurrent cancel | 5 parallel `POST /cancel` (3 tickets) | `1` HTTP 200, `4` HTTP 409 | `10` / `10` seats restored |
-| Overlapping book + add-seats + price update | Concurrent `POST /book` (2) + `POST /add-seats` (5) + `PUT` price | All succeeded; booking kept old price (`100000`) | `totalSeats=15`, `availableSeats=13`, new price `125000` |
-| Booking vs soft-delete race | Concurrent `POST /book` (1) + `DELETE` | `DELETE` won (`200`), `POST /book` returned `404` | Deleted cleanly without orphan booking |
-| Concurrent duplicate event code | 2 parallel `POST /events` differing only in case | `1` HTTP 201, `1` HTTP 409 | Single event row created |
-| Concurrent duplicate email | 2 parallel `POST /auth/register` differing in case | `1` HTTP 201, `1` HTTP 409 | Single user row created |
+| Last-seat competition | 20 parallel `POST /book` (1 ticket) | `1` HTTP 201, `19` HTTP 409 | `availableSeats=0` (`0`) |
+| Multi-ticket competition | 2 parallel `POST /book` (4 tickets on 5 seats) | `1` HTTP 201, `1` HTTP 409 | `availableSeats=1` (`0`) |
+| Duplicate concurrent cancel | 5 parallel `POST /cancel` (3 tickets) | `1` HTTP 200, `4` HTTP 409 | `availableSeats=10` restored (`0`) |
+| Overlapping book + add-seats + price update | Concurrent `POST /book` (2) + `POST /add-seats` (5) + `PUT` price | Booking kept snapshot `100000`; event updated to `125000` | `total=15, available=13` (`0`) |
+| Booking vs soft-delete race | Concurrent `POST /book` (1) + `DELETE` | `POST /book` won (`201`), `DELETE` blocked by trigger (`409`) | `total=5, available=4, confirmed=1` (`0`) |
+| Concurrent duplicate event code | 2 parallel `POST /events` differing only in case | `1` HTTP 201, `1` HTTP 409 | Single row created (`0`) |
+| Concurrent duplicate email | 2 parallel `POST /auth/register` differing only in case | `1` HTTP 201, `1` HTTP 409 | Single user row created |
+
+*(Note: All 7 scenarios also passed `7/7` against local `wrangler dev` at `http://127.0.0.1:8791`.)*
 
 ---
 
-## 6. Remote Cloudflare Verification & Known Limitations
+## 6. Remote Production Verification & Observability
 
-- **Verified Remotely:**
-  - Cloudflare D1 databases provisioned: `eventra-staging-db` (`37127a90-b117-4ba1-a68e-c485c36ea1c7`) and `eventra-production-db` (`df624e8b-68ec-485b-9d6b-6ceec729b5dd`).
-  - Remote `eventra-staging-db` migrated (`0001`–`0005` + `d1_migrations`) and seeded; invariant query confirmed `invariant_diff = 0` across all 7 events.
-- **Pending / Blocked on Local CLI Auth:**
-  - Remote Worker deployment (`npm run deploy:staging` and `npm run deploy:production`), remote Worker HTTP concurrency execution against `https://eventra-staging.kunalkhaire302.workers.dev`, and production D1 migration/deployment remain unexecuted because local `npx wrangler whoami` reports `You are not authenticated. Please run wrangler login.`
-- **Known Runtime Trade-Offs & Limitations:**
-  - Cloudflare Workers enforces a hard limit of `100,000` PBKDF2 iterations in `crypto.subtle.deriveBits` (`NotSupportedError` above 100k) alongside Free Plan 10ms CPU limits (`docs/DECISIONS.md` ADR-003).
-  - Stateless JWT logout clears the HTTP-only cookie; without a server-side token revocation blocklist, a previously issued JWT remains cryptographically valid until its 24h `exp` (`docs/DECISIONS.md` ADR-004).
-  - Local Playwright verification runs with `channel: "chrome"` (`msedge` crashes in the sandboxed Windows environment).
+- **Production Database (`eventra-production-db`, `df624e8b-68ec-485b-9d6b-6ceec729b5dd`):**
+  - Migrations `0001`–`0005` applied cleanly via Wrangler.
+  - Seeded with 7 demo events (`6` upcoming, `1` past, `1` sold-out, `1` limited seats), 5 bookings, 1 demo customer (`alex@eventra.local`), and an isolated production admin account with non-public generated credentials.
+  - Invariant query confirmed `invariant_diff = 0` across all 7 events.
+- **Production Smoke & Security Probes (`https://eventra.kunalkhaire302.workers.dev`):**
+  - `/api/health` (`200`), `/api/ready` (`200`), `/api/openapi.json` (`200`), unknown `/api/does-not-exist` (`404` JSON), `/login` & `/admin` (`200 text/html`), unauthenticated protected routes (`401 UNAUTHORIZED`).
+  - Customer cookie login sets `HttpOnly; SameSite=Lax; Secure`; `/api/auth/me`, `/api/events`, and `/api/bookings/me` return `Cache-Control: no-store, no-cache, must-revalidate, private`.
+  - Customer request to `/api/admin/events` rejected (`403 FORBIDDEN`); cookie mutation missing `X-Requested-With: Eventra` rejected (`403 CSRF_VALIDATION_FAILED`).
+- **Cloudflare Workers Observability Logs:**
+  - Telemetry query over `eventra` and `eventra-staging` recorded **`0` HTTP 500 responses**, **`0` error-level log events**, and **`0` unhandled exceptions** (only normal client-aborted fetches during rapid E2E route transitions).
+
+---
+
+## 7. Known Runtime Trade-Offs & Limitations
+
+- Cloudflare Workers enforces a hard limit of `100,000` PBKDF2 iterations in `crypto.subtle.deriveBits` (`NotSupportedError` above 100k) alongside Free Plan 10ms CPU limits (`docs/DECISIONS.md` ADR-003).
+- Stateless JWT logout clears the HTTP-only cookie; without a server-side token revocation blocklist, an extracted JWT remains cryptographically valid until its 24h `exp` (`docs/DECISIONS.md` ADR-004).
+- Local Windows Playwright runs default to `channel: "chrome"` (`msedge` crashes in sandboxed environments), while `CI=true` selects Playwright's bundled Chromium.

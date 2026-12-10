@@ -8,11 +8,12 @@
     "apps/*"
   ],
   "scripts": {
+    "postinstall": "node scripts/run-wrangler.mjs types",
     "dev": "concurrently -k -n api,web -c cyan,green \"npm --workspace @eventra/api run dev\" \"npm --workspace @eventra/web run dev\"",
     "build": "npm --workspace @eventra/web run build && node scripts/run-wrangler.mjs deploy --dry-run --env=\"\" --outdir dist/worker",
     "lint": "eslint .",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
-    "typecheck": "npm --workspace @eventra/shared run typecheck && npm --workspace @eventra/api run typecheck && npm --workspace @eventra/web run typecheck",
+    "typecheck": "npm run cf:types && npm --workspace @eventra/shared run typecheck && npm --workspace @eventra/api run typecheck && npm --workspace @eventra/web run typecheck",
     "test": "npm --workspace @eventra/api run test && npm --workspace @eventra/web run test",
     "test:unit": "npm --workspace @eventra/api run test:unit && npm --workspace @eventra/web run test",
     "test:integration": "npm --workspace @eventra/api run test:integration",
