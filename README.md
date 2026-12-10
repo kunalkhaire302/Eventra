@@ -319,22 +319,44 @@ Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md).
 
 ## My AI Usage
 
-### Tools Used
-- **ChatGPT**: Used initially to produce the structured specification and Master Development Prompt for Eventra.
-- **Google Antigravity**: Used throughout architecture design, Cloudflare D1/Workers infrastructure provisioning and deployment, Red-Green-Refactor implementation, React frontend creation, automated testing, live staging concurrency verification, screenshot inspection, and documentation.
+During the development of Eventra, I used AI tools as collaborative engineering assistants to support the planning, implementation, testing, debugging and deployment of the application.
 
-### How Each Tool Contributed
-- **Infrastructure Adaptation**: Antigravity adapted the original PostgreSQL/Docker plan into a single-origin Cloudflare Workers + D1 + Workers Static Assets architecture (`wrangler.jsonc`, `httpServerHandler` from `cloudflare:node`, Drizzle + SQLite triggers), provisioned staging & production D1 databases, applied migrations, and deployed both `eventra-staging` and `eventra`.
-- **TDD Implementation**: Antigravity authored test suites before feature implementations across `apps/api/tests` (Vitest + `@cloudflare/vitest-plugin`) and `apps/web/src/tests` (React Testing Library), committed in Red-Green-Refactor order with `Co-authored-by: Google Antigravity <AI@users.noreply.github.com>`.
-- **Browser, Clean-Checkout & Visual Verification**: Antigravity authored and ran `e2e/eventra.spec.ts` (Playwright) against both local and deployed staging environments, inspected live screenshots, and ran clean-checkout setup verification.
+### AI Tools Used
 
-### Validation & Problems Identified/Corrected
-- **Workers Password Hashing Limit**: Initial `bcryptjs` cost-10 design risked exceeding Cloudflare Workers Free Plan CPU budgets, and PBKDF2 > 100k iterations fails in `workerd`. Replaced with native Web Crypto `PBKDF2-HMAC-SHA256` at `100,000` iterations + `timingSafeEqual`.
-- **Remote Staging Latency & Screenshot Hydration Races**: Running Playwright E2E against live Cloudflare Workers exposed a missing post-login URL wait in the cross-user security test and an unhydrated skeleton capture in `15-mobile-discovery.png`. Fixed both in `e2e/eventra.spec.ts` and made `e2e/playwright.config.ts` CI-compatible.
-- **Clean-Checkout Missing Type Declarations**: Running a fresh `git clone` setup audit caught that `.gitignore`d `worker-configuration.d.ts` caused `tsc --noEmit` to fail until `npm run cf:types` ran. Added `postinstall`, updated `typecheck`, and added the typegen step to `.github/workflows/ci.yml`.
-- **Playwright UI & Bundle Defects**: Visual inspection of E2E screenshots caught clipped table badges on desktop and an overlapping toast notification banner; fixed with `whitespace-nowrap` and adjusted toast offsets. Switched `@fontsource` imports to Latin-only subsets (`apps/web/src/main.tsx`), halving static asset upload size.
-- **Validation**: All claimed behavior was verified directly against `npm run typecheck`, `npm run lint`, `npm run build`, `@cloudflare/vitest-plugin` API coverage (`96.06%` lines), RTL coverage (`80.36%` lines), live staging Playwright E2E (`3/3`), live staging HTTP concurrency (`7/7`), production smoke checks, and Cloudflare telemetry.
+**ChatGPT**
 
-### Personal Review & Submission Notes
-- *[Candidate Reflection Required Before Submission: Describe which sections, architectural decisions, or code paths you personally reviewed, tested, or modified, and how AI affected your workflow.]*
-- **AI Conversation History**: Complete original transcripts must be exported/placed by the candidate inside [prompts/](prompts/) prior to submission (see [prompts/README.md](prompts/README.md)).
+- Analyzed the Incubyte assessment requirements.
+- Assisted in defining the system architecture and technology stack.
+- Helped establish the database design, API contracts and critical business rules.
+- Provided guidance on professional UI/UX design.
+- Assisted in identifying concurrency, security and data integrity risks.
+- Helped prepare implementation prompts, testing strategies and submission checklists.
+
+**Google Antigravity — Hydrogen Model**
+
+- Assisted in implementing the React frontend and Express backend.
+- Assisted in developing Cloudflare D1 database schemas and migrations.
+- Supported the Red-Green-Refactor development workflow.
+- Generated and executed automated tests.
+- Assisted with debugging, refactoring and frontend-backend integration.
+- Used the Cloudflare integration to configure and deploy the staging and production environments.
+- Executed remote concurrency tests and browser-based end-to-end tests.
+- Assisted in creating technical documentation and maintaining Git commits.
+
+### Impact on Development
+
+AI assistance accelerated the development workflow and helped identify important engineering considerations, particularly atomic inventory updates, concurrent ticket booking, duplicate cancellation prevention and database consistency.
+
+One significant architectural decision was transitioning from PostgreSQL to Cloudflare D1 because of local infrastructure limitations. This required adapting the database transaction strategy to SQLite-compatible atomic operations while preserving the original business requirements.
+
+The development process incorporated automated testing, real database verification, browser-based testing and remote deployment checks rather than relying solely on AI-generated implementation claims.
+
+### Responsible AI Usage
+
+AI assistance is acknowledged in the applicable Git commits through co-authorship trailers. Complete original AI conversation records are provided in the `prompts/` directory (see [prompts/README.md](prompts/README.md) for export instructions before final submission).
+
+This project demonstrates how AI can support modern software engineering workflows while maintaining transparency, testability, security and accountability.
+
+### Personal Reflection
+
+[Add your own reflection here describing what you learned, which architectural decisions you understand, which implementation details you personally reviewed, and how you evaluated the AI-generated work.]
