@@ -1,8 +1,11 @@
 import { ERROR_CODES } from "@eventra/shared";
 import express, { type Express } from "express";
+import { requireAdmin, requireAuth } from "./middleware/auth.js";
+import { createCsrfOriginMiddleware } from "./middleware/csrf.js";
 import { errorHandlerMiddleware } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
 import { securityHeadersMiddleware } from "./middleware/securityHeaders.js";
+import { createAuthRouter } from "./modules/auth/auth.routes.js";
 
 export interface AppBindings {
   DB: D1Database;
@@ -18,6 +21,7 @@ export function createApp(getEnv: () => AppBindings): Express {
   app.use(requestContextMiddleware);
   app.use(securityHeadersMiddleware);
   app.use(express.json({ limit: "100kb" }));
+  app.use(createCsrfOriginMiddleware(getEnv));
 
   app.get("/api/health", (_req, res) => {
     const env = getEnv();
@@ -46,6 +50,11 @@ export function createApp(getEnv: () => AppBindings): Express {
       next(error);
     }
   });
+
+  app.use("/api/auth", createAuthRouter(getEnv));
+
+  // Admin route gate
+  app.use("/api/admin", requireAuth(getEnv), requireAdmin);
 
   app.use("/api/{*splat}", (_req, res) => {
     res.status(404).json({
