@@ -43,5 +43,14 @@
 - `ui/Navigation.tsx` (`Breadcrumbs`, `PageHeader`, `Pagination`, `Tabs`)
 - `ui/Modal.tsx` (`Modal`, `ConfirmDialog`)
 - `ui/Toast.tsx` (`ToastProvider`, `useToast`)
-- `features/bookings/TicketPass.tsx` (recognizable perforated digital ticket pass + print stylesheet)
-- `features/bookings/BookingSummaryCard.tsx` (shared pricing & reservation breakdown)
+- `features/bookings/TicketPass.tsx` (recognizable perforated digital ticket pass + print stylesheet + crisp 320×180 thumbnail)
+- `lib/eventImages.ts` (responsive WebP image resolution + 3-tier loop-free fallback architecture)
+
+## 5. Photographic Asset Architecture (`apps/web/public/images/`)
+- **Source & Provenance:** `16` licensed real-world photographs (`47` optimized `.webp` files, `2,791.2 KB` total) documented in [`docs/IMAGE_CREDITS.md`](./IMAGE_CREDITS.md).
+- **Responsive Dimensions & Budgets:**
+  - Auth editorial panels (`auth/`): `1600×1200` + `800×600` WebP (`93 KB` / `30 KB`), overlaid with dark Midnight Pine scrim (`from-[#102B25]/88`) to maintain `> 9:1` contrast.
+  - Event detail hero (`hero` variant): `1600×900` WebP (`42 KB` – `252 KB`) with `fetchPriority="high"` and responsive `srcSet`.
+  - Marketplace discovery cards (`card` variant): `800×450` WebP (`17 KB` – `88 KB`) with `loading="eager"` + `decoding="sync"` on top 3 LCP cards and `loading="lazy"` below the fold.
+  - Ticket passes & admin table thumbnails (`thumb` variant): `320×180` WebP (`5 KB` – `17 KB`).
+- **3-Tier Loop-Free Fallback Chain (`getNextFallbackImage`):** Custom/event image → local category photo (`/images/categories/{category}.webp`) → universal Eventra auditorium fallback (`/images/branding/universal-fallback.webp`) → stop (`null`).

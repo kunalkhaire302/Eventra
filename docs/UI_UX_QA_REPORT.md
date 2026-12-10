@@ -14,9 +14,9 @@
 | **TypeScript Strict + CF Types** | `npm run typecheck` | 3 packages | Passed | 0 | 0 | `cf:types` + `tsc --noEmit` across `@eventra/shared`, `@eventra/api`, `@eventra/web` |
 | **Backend Tests (`workerd` + D1)** | `npm --workspace @eventra/api run test:coverage` | 9 files / 36 tests | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Funcs (`100%` on `auth`, `94.93%` on `bookings`, `98.00%` on `events`) |
 | **Backend Concurrency** | `npm --workspace @eventra/api run test:concurrency` | 1 file / 4 tests | 4 | 0 | 0 | Last-seat 20-request race, multi-ticket 4-seat race, duplicate cancel, mixed overlap (`D1` invariants verified) |
-| **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 10 files / 25 tests | 25 | 0 | 0 | **80.05% Lines**, 79.56% Stmts, 79.44% Branches, 71.03% Funcs (`100%` on `Badge`, `Card`, `Feedback`, `Input`, `Modal`, `Navigation`, `Skeleton`, `AuthShell`, `TicketPass`) |
-| **Production Bundle Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `34` static assets (`dist/assets/index.css`: `48.53 kB` / `8.94 kB` gzip; `dist/assets/index.js`: `616.41 kB` / `186.54 kB` gzip; lazy admin chunks `0.90 kB`–`15.32 kB`); Worker total upload `2762.23 KiB` (`527.88 KiB` gzip) |
-| **Playwright E2E (`wrangler dev`)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer + Admin + Security flows, Back/Forward filter persistence, Full Ticket Pass, `/profile`, 9 viewports (`320px`–`1920px`), `0` console/page errors, `16` screenshots (`18.1s`) |
+| **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 11 files / 29 tests | 29 | 0 | 0 | **80.65% Lines**, 79.94% Stmts, 79.41% Branches, 71.64% Funcs (`100%` across core UI primitives, `eventImages`, `AuthShell`, `TicketPass`) |
+| **Production Bundle Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `83` static assets (including `47` responsive `.webp` files totaling `2,791.2 KB`; `index.css` `50.12 kB` / `9.13 kB` gzip; `index.js` `617.98 kB` / `187.22 kB` gzip); Worker total upload `2762.23 KiB` (`527.88 KiB` gzip) |
+| **Playwright E2E (`wrangler dev`)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer + Admin + Security flows, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, real `.webp` photos, 9 viewports (`320px`–`1920px`), `0` console/page errors, `0` broken images, `16` screenshots (`19.7s`) |
 
 ---
 
@@ -65,10 +65,10 @@ Measured directly inside Chromium (`1280x800`) against the built SPA served by l
 
 | Metric | Measured Value | Target | Status |
 |---|---|---|---|
-| **DOMContentLoaded** | `173 ms` | < 1000 ms | Within target |
-| **Window Load (`loadEventEnd`)** | `173 ms` | < 2000 ms | Within target |
-| **First Contentful Paint (FCP)** | `864 ms` | < 1800 ms | Within target |
-| **Largest Contentful Paint (LCP)** | `864 ms` | <= 2500 ms | **Pass (`0.86s`)** |
+| **DOMContentLoaded** | `224 ms` | < 1000 ms | Within target |
+| **Window Load (`loadEventEnd`)** | `226 ms` | < 2000 ms | Within target |
+| **First Contentful Paint (FCP)** | `796 ms` | < 1800 ms | Within target |
+| **Largest Contentful Paint (LCP)** | `796 ms` | <= 2500 ms | **Pass (`0.80s`)** |
 | **Cumulative Layout Shift (CLS)** | `0` | <= 0.1 | **Pass (`0.000`)** |
 | **Broken Images (`naturalWidth === 0`)** | `0` | `0` | **Pass** |
 | **Console / Runtime Errors** | `0` unexpected | `0` | **Pass** |

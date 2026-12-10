@@ -108,7 +108,7 @@ sequenceDiagram
     Browser->>API: Subsequent mutations include Cookie + X-Requested-With: Eventra
 ```
 
-For full architectural and UI/UX specs, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/API.md](docs/API.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [docs/UI_UX_AUDIT.md](docs/UI_UX_AUDIT.md), [docs/UI_UX_DECISIONS.md](docs/UI_UX_DECISIONS.md), [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
+For full architectural, UI/UX, and asset provenance specs, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/API.md](docs/API.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md), [docs/UI_UX_AUDIT.md](docs/UI_UX_AUDIT.md), [docs/UI_UX_DECISIONS.md](docs/UI_UX_DECISIONS.md), [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
@@ -300,8 +300,8 @@ npm run build             # Build SPA + dry-run Worker bundle
 
 ### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Local Verification & Baseline Remote Evidence)
 - **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions) inside `workerd` + D1, including 4 parallel D1 concurrency tests.
-- **Frontend (`@eventra/web`)**: **25 / 25 passed** across 10 test files (**80.05% lines**, 79.56% stmts, 79.44% branches, 71.03% functions), including Eventra 2.0 UX regression (`AuditRegressions.test.tsx`) and digital pass / interaction tests (`AccessibilityAndInteractions.test.tsx`).
-- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against local `wrangler dev` (`18.1s`) across Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors (Chromium `/events` `LCP = 864ms`, `CLS = 0`). *(Eventra 1.0 baseline commit `8caa200` was additionally verified `3/3` on live Cloudflare Staging and `7/7` HTTP concurrency; Eventra 2.0 awaits explicit deployment authorization before updating staging/production workers.)*
+- **Frontend (`@eventra/web`)**: **29 / 29 passed** across 11 test files (**80.65% lines**, 79.94% stmts, 79.41% branches, 71.64% functions), including Eventra 2.0 UX regression (`AuditRegressions.test.tsx`), `eventImages.test.ts`, and digital pass / interaction tests (`AccessibilityAndInteractions.test.tsx`).
+- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against local `wrangler dev` (`19.7s`) across Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, real local `.webp` photography across all `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors (Chromium `/events` `LCP = 796ms`, `CLS = 0`). *(Eventra 1.0 baseline commit `8caa200` was additionally verified `3/3` on live Cloudflare Staging and `7/7` HTTP concurrency; Eventra 2.0 awaits explicit deployment authorization before updating staging/production workers.)*
 - **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all staging events.
 - **Production Smoke, Security & Observability**: Non-destructive live probes against `https://eventra.kunalkhaire302.workers.dev` passed `16/16`, production D1 verified `invariant_diff = 0`, and Cloudflare Telemetry reported `0` HTTP 500s and `0` log errors.
 

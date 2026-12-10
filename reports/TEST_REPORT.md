@@ -12,12 +12,12 @@
 | Suite | Target | Executed | Passed | Failed | Skipped | Coverage / Notes |
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
-| **Frontend (React + RTL — Eventra 2.0)** | `npm --workspace @eventra/web run test:coverage` | 25 | 25 | 0 | 0 | **80.05% Lines**, 79.56% Stmts, 79.44% Branches, 71.03% Functions (`reports/frontend/index.html`) |
-| **End-to-End Browser (Eventra 2.0 Local Worker)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, 9 viewports (`320px`–`1920px`), `LCP = 864ms`, `CLS = 0` (`18.1s`) |
+| **Frontend (React + RTL — Eventra 2.0)** | `npm --workspace @eventra/web run test:coverage` | 29 | 29 | 0 | 0 | **80.65% Lines**, 79.94% Stmts, 79.41% Branches, 71.64% Functions (`reports/frontend/index.html`) |
+| **End-to-End Browser (Eventra 2.0 Local Worker)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, real WebP photography, 9 viewports (`320px`–`1920px`), `LCP = 796ms`, `CLS = 0` (`19.7s`) |
 | **End-to-End Browser (Baseline 1.0 Remote Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e` | 3 | 3 | 0 | 0 | Baseline 1.0 verification across remote staging Workers + D1 (`37.3s`) |
 | **Parallel HTTP Concurrency (Local & Remote Staging)** | `scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified against both local `wrangler dev` and remote Cloudflare D1 Primary (`APAC`) |
 | **Non-Destructive Production Smoke & Security** | `https://eventra.kunalkhaire302.workers.dev` | 16 checks | 16 | 0 | 0 | Health, Ready, OpenAPI, SPA routing, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC 403, CSRF 403 |
-| **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 34 static assets (`527.88 KiB` Worker upload gzip) |
+| **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 83 static assets (`47` WebP files; `527.88 KiB` Worker upload gzip) |
 
 ---
 
@@ -65,12 +65,13 @@ Command: `npm --workspace @eventra/api run test:coverage`
 
 Command: `npm --workspace @eventra/web run test:coverage`
 
-- **Test Files:** 10 passed (10 total)
-- **Tests:** 25 passed (25 total)
-- **Duration:** `17.5s`
-- **Coverage:** **80.05% Lines**, 79.56% Statements, 79.44% Branches, 71.03% Functions (`reports/frontend/index.html`)
+- **Test Files:** 11 passed (11 total)
+- **Tests:** 29 passed (29 total)
+- **Duration:** `16.13s`
+- **Coverage:** **80.65% Lines**, 79.94% Statements, 79.41% Branches, 71.64% Functions (`reports/frontend/index.html`)
 
 ### Test Files Executed
+- `src/tests/eventImages.test.ts` (4 tests — responsive WebP variant generation & 3-tier loop-free fallback chain)
 - `src/tests/EventCard.test.tsx` (2 tests)
 - `src/tests/AuthForms.test.tsx` (2 tests)
 - `src/tests/BookingAndCancel.test.tsx` (2 tests)
@@ -79,19 +80,19 @@ Command: `npm --workspace @eventra/web run test:coverage`
 - `src/tests/AdminAndNavigation.test.tsx` (3 tests)
 - `src/tests/RemainingPages.test.tsx` (3 tests)
 - `src/tests/AdditionalCoverage.test.tsx` (3 tests)
-- `src/tests/AuditRegressions.test.tsx` (2 tests — `UX-001`..`UX-005` accessibility, image sync, and Back/Forward URL search sync)
+- `src/tests/AuditRegressions.test.tsx` (2 tests — `UX-001`..`UX-005` accessibility, loop-free image error fallback, and Back/Forward URL search sync)
 - `src/tests/AccessibilityAndInteractions.test.tsx` (5 tests — printable `TicketPass`, `Pagination`, `PasswordInput` toggle, sold-out/error recovery)
 
 ---
 
 ## 4. End-to-End Browser Verification (`e2e/eventra.spec.ts`)
 
-Verified for **Eventra 2.0** against local `wrangler dev` (`3/3` in `18.1s`, `docs/screenshots/after/`); Baseline 1.0 verified on live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `37.3s`):
+Verified for **Eventra 2.0** against local `wrangler dev` (`3/3` in `19.7s`, `docs/screenshots/after/`); Baseline 1.0 verified on live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `37.3s`):
 
 - **Browser Engine:** Google Chrome (`channel: "chrome"`; configured to use Playwright Chromium automatically in Linux CI)
 - **Console / Page Errors:** `0` unexpected `console.error` or `pageerror` events
 - **Responsive Breakpoints Checked:** `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px` (zero horizontal overflow)
-- **Accessibility, Performance & Asset Integrity Verified:** `"Skip to main content"` Tab focus (`#main-content`), Escape-key dialog dismissal, browser Back/Forward filter persistence, ARIA alert/dialog/tab roles, zero broken `<img>` assets (`naturalWidth > 0`), and Chromium `/events` metrics (`LCP = 864ms`, `FCP = 864ms`, `CLS = 0`).
+- **Accessibility, Performance & Asset Integrity Verified:** `"Skip to main content"` Tab focus (`#main-content`), Escape-key dialog dismissal, browser Back/Forward filter persistence, ARIA alert/dialog/tab roles, zero broken `<img>` assets (`naturalWidth > 0`), and Chromium `/events` metrics (`LCP = 796ms`, `FCP = 796ms`, `CLS = 0`).
 
 ### Verified Scenarios
 1. **Customer End-to-End Flow:** Registration -> event discovery & skip link -> Web Vitals check -> logout/login -> Back/Forward category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> Printable Digital Pass (`/bookings/:id`) -> Account Profile (`/profile`) -> Escape-key dismissal & confirmation of cancellation dialog -> seat restoration & browser reload persistence -> 320px–1920px responsive check.
