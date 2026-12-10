@@ -121,10 +121,11 @@ async function main() {
   );
   const adminCookie = adminLogin.cookie;
 
-  // Create isolated customer sessions
-  const users = await Promise.all(
-    Array.from({ length: 6 }, (_, i) => registerCustomer(`u${i + 1}`)),
-  );
+  // Create isolated customer sessions (keep total auth requests well below 10/min rate limit)
+  const users = [];
+  for (let i = 0; i < 4; i += 1) {
+    users.push(await registerCustomer(`u${i + 1}`));
+  }
 
   // Scenario 1: Last-seat competition (20 parallel bookings for 1 seat)
   const lastSeatEvt = await createTempEvent(adminCookie, "LAST1", 1);
@@ -269,7 +270,7 @@ async function main() {
   const [raceBook, raceDel] = await Promise.all([
     apiRequest(`/api/events/${deleteRaceEvt.id}/book`, {
       method: "POST",
-      cookie: users[4].cookie,
+      cookie: users[0].cookie,
       body: { tickets: 1 },
     }),
     apiRequest(`/api/events/${deleteRaceEvt.id}`, {
