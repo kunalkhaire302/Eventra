@@ -33,7 +33,6 @@ export function EventCard({ event }: { event: EventRecord }) {
           alt={event.name}
           onError={() => setImgSrc(fallbackSrc)}
           className="h-full w-full object-cover"
-          loading="lazy"
         />
       </Link>
 

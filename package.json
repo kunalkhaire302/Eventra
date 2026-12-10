@@ -17,7 +17,7 @@
     "test:unit": "npm --workspace @eventra/api run test:unit && npm --workspace @eventra/web run test",
     "test:integration": "npm --workspace @eventra/api run test:integration",
     "test:concurrency": "npm --workspace @eventra/api run test:concurrency",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "test:coverage": "npm --workspace @eventra/api run test:coverage && npm --workspace @eventra/web run test:coverage",
     "db:migrate:local": "node scripts/run-wrangler.mjs d1 migrations apply eventra-staging-db --local",
     "db:migrate:staging": "node scripts/run-wrangler.mjs d1 migrations apply eventra-staging-db --remote --env staging",

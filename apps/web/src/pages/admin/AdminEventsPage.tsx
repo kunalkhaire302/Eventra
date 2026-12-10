@@ -166,7 +166,7 @@ export function AdminEventsPage() {
                   );
                   return (
                     <tr key={evt.id} className="hover:bg-[#F7F7F2]/60">
-                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#22634D]">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#22634D]">
                         {evt.eventCode}
                       </td>
                       <td className="px-4 py-3.5">
@@ -175,16 +175,16 @@ export function AdminEventsPage() {
                           {CATEGORY_LABELS[evt.category]} • {evt.venue}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#65716D]">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#65716D]">
                         {formatEventDateTime(evt.startsAt)}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-[#14251F] tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#14251F] tabular-nums">
                         {formatInrFromMinor(evt.ticketPriceMinor)}
                       </td>
-                      <td className="px-4 py-3.5 tabular-nums text-[#14251F]">
+                      <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-[#14251F]">
                         {evt.availableSeats} / {evt.totalSeats}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                       </td>
                       <td className="px-4 py-3.5">

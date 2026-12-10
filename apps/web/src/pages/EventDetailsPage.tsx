@@ -12,7 +12,6 @@ import { Link, useParams } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../components/ui/Badge.js";
 import { Button } from "../components/ui/Button.js";
 import { Skeleton } from "../components/ui/Skeleton.js";
-import { useToast } from "../components/ui/Toast.js";
 import { ApiClientError } from "../lib/api.js";
 import { getCategoryFallbackImage, resolveEventImage } from "../lib/eventImages.js";
 import { queryKeys } from "../lib/queryKeys.js";
@@ -22,7 +21,6 @@ import { eventsService } from "../services/eventsService.js";
 export function EventDetailsPage() {
   const { id = "" } = useParams();
   const queryClient = useQueryClient();
-  const { pushToast } = useToast();
   const [tickets, setTickets] = useState(1);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
@@ -48,11 +46,6 @@ export function EventDetailsPage() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.bookings.me });
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.events });
-      pushToast({
-        tone: "success",
-        title: "Booking confirmed",
-        description: `Reference ${booking.bookingReference} reserved.`,
-      });
     },
     onError: (err) => {
       const msg =
