@@ -104,6 +104,19 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
     await snap(page, "08-my-bookings.png");
 
+    // Verify rendered event artwork loads cleanly without broken images
+    const brokenImages = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("img"))
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute("src")),
+    );
+    expect(brokenImages).toEqual([]);
+
+    await page.getByRole("button", { name: "Cancel booking" }).first().click();
+    await expect(page.getByRole("heading", { name: "Cancel ticket reservation?" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("heading", { name: "Cancel ticket reservation?" })).not.toBeVisible();
+
     await page.getByRole("button", { name: "Cancel booking" }).first().click();
     await expect(page.getByRole("heading", { name: "Cancel ticket reservation?" })).toBeVisible();
     await snap(page, "09-cancellation-dialog.png");
@@ -121,7 +134,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.getByRole("link", { name: "Monsoon Acoustic Sessions Live" }).first().click();
     await expect(page.getByText("80 / 80 seats")).toBeVisible();
 
-    // 10. Mobile responsiveness & screenshots (390px & 320px)
+    // 10. Responsive viewports & screenshots (320px, 375px, 390px, 768px, 1024px, 1440px, 1920px)
     await page.setViewportSize({ width: 390, height: 844 });
     await snap(page, "16-mobile-booking.png");
     let overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -129,10 +142,13 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
 
     await page.goto("/events");
     await expect(page.getByRole("heading", { name: "Find your next experience." })).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 812 });
     await snap(page, "15-mobile-discovery.png");
-    await page.setViewportSize({ width: 320, height: 680 });
-    overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    expect(overflow).toBe(false);
+    for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow, `Unexpected horizontal overflow at ${width}px`).toBe(false);
+    }
 
     // Filter expected 409 Conflict network logs from deliberate duplicate-code & blocked-delete tests
     const unexpectedErrors = errors.filter((e) => !e.includes("status of 409"));

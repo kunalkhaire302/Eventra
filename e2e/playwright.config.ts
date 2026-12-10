@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   use: {
     baseURL,
-    channel: process.env.PW_CHANNEL || "chrome",
+    channel: process.env.PW_CHANNEL ?? (process.env.CI ? undefined : "chrome"),
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

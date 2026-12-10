@@ -129,12 +129,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9146,
+                      "duration": 6312,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T16:56:21.163Z",
+                      "startTime": "2026-12-10T17:20:57.393Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -163,12 +163,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 17354,
+                      "duration": 15880,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T16:56:31.368Z",
+                      "startTime": "2026-12-10T17:21:04.474Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -178,7 +178,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-69418208b68e3df3935e",
               "file": "eventra.spec.ts",
-              "line": 142,
+              "line": 158,
               "column": 3
             },
             {
@@ -197,12 +197,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3499,
+                      "duration": 2428,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T16:56:48.773Z",
+                      "startTime": "2026-12-10T17:21:20.386Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -212,7 +212,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-52cec6ff8f4af561d7ab",
               "file": "eventra.spec.ts",
-              "line": 229,
+              "line": 245,
               "column": 3
             }
           ]
@@ -222,8 +222,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-10T16:56:19.902Z",
-    "duration": 33169.925,
+    "startTime": "2026-12-10T17:20:56.640Z",
+    "duration": 26836.058,
     "expected": 3,
     "skipped": 0,
     "unexpected": 0,
