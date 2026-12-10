@@ -1,0 +1,9 @@
+# Local Cloudflare Workers development secrets (copy to .dev.vars; never commit .dev.vars)
+JWT_SECRET=replace-with-a-secure-random-32-plus-char-secret-for-local-dev
+APP_ORIGIN=http://localhost:5173
+ADMIN_SEED_EMAIL=admin@eventra.local
+ADMIN_SEED_PASSWORD=ChangeMeAdmin123!
+ADMIN_SEED_NAME=Eventra Admin
+DEMO_USER_EMAIL=alex@eventra.local
+DEMO_USER_PASSWORD=ChangeMeUser123!
+DEMO_USER_NAME=Alex Mercer

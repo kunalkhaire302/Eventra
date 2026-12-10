@@ -1,0 +1,42 @@
+{
+  "name": "eventra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm --workspace @eventra/api run dev\" \"npm --workspace @eventra/web run dev\"",
+    "build": "npm --workspace @eventra/web run build && node scripts/run-wrangler.mjs deploy --dry-run --env=\"\" --outdir dist/worker",
+    "lint": "eslint .",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "typecheck": "npm --workspace @eventra/shared run typecheck && npm --workspace @eventra/api run typecheck && npm --workspace @eventra/web run typecheck",
+    "test": "npm --workspace @eventra/api run test && npm --workspace @eventra/web run test",
+    "test:unit": "npm --workspace @eventra/api run test:unit && npm --workspace @eventra/web run test",
+    "test:integration": "npm --workspace @eventra/api run test:integration",
+    "test:concurrency": "npm --workspace @eventra/api run test:concurrency",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:coverage": "npm --workspace @eventra/api run test:coverage && npm --workspace @eventra/web run test:coverage",
+    "db:migrate:local": "node scripts/run-wrangler.mjs d1 migrations apply eventra-staging-db --local",
+    "db:migrate:staging": "node scripts/run-wrangler.mjs d1 migrations apply eventra-staging-db --remote --env staging",
+    "db:migrate:production": "node scripts/run-wrangler.mjs d1 migrations apply eventra-production-db --remote --env production",
+    "db:seed:local": "node scripts/seed-local.mjs",
+    "cf:types": "node scripts/run-wrangler.mjs types",
+    "deploy:staging": "npm --workspace @eventra/web run build && node scripts/run-wrangler.mjs deploy --env staging",
+    "deploy:production": "npm --workspace @eventra/web run build && node scripts/run-wrangler.mjs deploy --env production"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "wrangler": "^4.173.0"
+  }
+}

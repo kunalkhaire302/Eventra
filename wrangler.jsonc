@@ -1,0 +1,97 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eventra",
+  "main": "apps/api/src/worker.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "apps/web/dist",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_ORIGIN": "http://localhost:5173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eventra-staging-db",
+      "database_id": "37127a90-b117-4ba1-a68e-c485c36ea1c7",
+      "migrations_dir": "apps/api/migrations"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "eventra-staging",
+      "compatibility_date": "2026-12-10",
+      "compatibility_flags": ["nodejs_compat"],
+      "upload_source_maps": true,
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.1
+        }
+      },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_ORIGIN": "https://eventra-staging.kunalkhaire302.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "eventra-staging-db",
+          "database_id": "37127a90-b117-4ba1-a68e-c485c36ea1c7",
+          "migrations_dir": "apps/api/migrations"
+        }
+      ]
+    },
+    "production": {
+      "name": "eventra",
+      "compatibility_date": "2026-12-10",
+      "compatibility_flags": ["nodejs_compat"],
+      "upload_source_maps": true,
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.1
+        }
+      },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_ORIGIN": "https://eventra.kunalkhaire302.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "eventra-production-db",
+          "database_id": "df624e8b-68ec-485b-9d6b-6ceec729b5dd",
+          "migrations_dir": "apps/api/migrations"
+        }
+      ]
+    }
+  }
+}
