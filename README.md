@@ -1,0 +1,351 @@
+# Eventra — Enterprise Event Ticket Booking System
+
+> *Discover experiences. Book with confidence.*
+
+Eventra is a full-stack Event Ticket Booking System built for the **Incubyte Software Engineering TDD Assessment** (`TDD Kata: Event Ticket Booking System`). It pairs a TypeScript React single-page application with an Express.js modular monolith running on **Cloudflare Workers** (`httpServerHandler` from `cloudflare:node`) and backed by **Cloudflare D1** (SQLite relational database) with database-enforced atomic booking, inventory invariants, and owner-only cancellation.
+
+---
+
+## 1. Problem Statement
+
+Ticket booking platforms face critical correctness and security invariants under concurrent load:
+- Multiple users competing for the last remaining seats must never overbook (`availableSeats >= 0` and `totalSeats = availableSeats + sum(CONFIRMED booking tickets)`).
+- Ticket prices paid in historical bookings must never mutate if an administrator updates an event's ticket price later.
+- Bookings cannot occur for deleted or already-started events, and cancellations must be restricted strictly to the booking owner prior to event start, restoring exact inventory at most once.
+- Administrative capabilities (creating, editing, soft-deleting events, and adding capacity) must be enforced server-side with role-based access control.
+
+---
+
+## 2. Product Screenshots
+
+| Event Discovery | Event Details & Booking |
+|---|---|
+| ![Event Discovery](docs/screenshots/03-event-discovery.png) | ![Event Details](docs/screenshots/05-event-details.png) |
+
+| My Bookings & Cancellation | Admin Overview & Operations |
+|---|---|
+| ![My Bookings](docs/screenshots/08-my-bookings.png) | ![Admin Overview](docs/screenshots/10-admin-overview.png) |
+
+| Mobile Discovery (`375px`) | Mobile Booking (`390px`) |
+|---|---|
+| ![Mobile Discovery](docs/screenshots/15-mobile-discovery.png) | ![Mobile Booking](docs/screenshots/16-mobile-booking.png) |
+
+All 16 captured UI workflow screenshots live under [docs/screenshots/](docs/screenshots/).
+
+---
+
+## 3. Implemented Features
+
+### Customer Portal
+- **Authentication**: Account registration (`USER` role only; public role escalation prevented), login, `GET /api/auth/me` session restoration, and cookie logout.
+- **Event Discovery & Server-Side Search**: Upcoming non-deleted events with debounced search by name/venue, category chips, date range filters, INR price range validation, availability toggle, deterministic sorting, and pagination (`/api/events/search`).
+- **Transactional Ticket Booking**: Two-column desktop / single-column mobile booking experience with quantity stepper, dynamic INR total calculation, duplicate-submission locking, real server-generated booking references, and instant inventory refresh.
+- **Personal Booking History & Cancellation**: Upcoming, past, and cancelled views (`/bookings`, `/bookings/:id`), historical total price preservation, and owner-only cancellation dialog restoring seats atomically before event start.
+- **Account Profile**: Displays authenticated user metadata (`/profile`).
+
+### Administrator Portal
+- **Operations Overview (`/admin`)**: Real database-derived metrics (total non-deleted events, upcoming events, sold-out upcoming events, confirmed ticket count, available ticket inventory).
+- **Event Management (`/admin/events`)**: Searchable, category-filterable management table with responsive mobile cards.
+- **Create & Edit Events (`/admin/events/new`, `/admin/events/:id/edit`)**: Enforces globally unique trimmed/uppercased `eventCode`, integer INR paise pricing, future start validation, and historical booking price preservation.
+- **Atomic Seat Additions & Safe Deletion**: Dedicated `AddSeatsDialog` (live capacity preview) and `DeleteEventDialog` (blocks deletion when confirmed bookings exist; otherwise soft-deletes while preserving cancelled history).
+
+---
+
+## 4. Technology Stack
+
+- **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React, Radix UI primitives, self-hosted `@fontsource/inter` & `@fontsource/manrope` (Latin subsets)
+- **Backend**: Node.js LTS compatibility on Cloudflare Workers (`httpServerHandler` from `cloudflare:node`), Express.js, TypeScript, Zod request validation, `jose` HS256 JWT HTTP-only cookies, Web Crypto `PBKDF2-HMAC-SHA256` (`100,000` iterations + `timingSafeEqual`), structured JSON request logging, OpenAPI 3.1 JSON (`/api/openapi.json`)
+- **Database**: Cloudflare D1 (SQLite engine), Drizzle ORM schema + parameterized D1 SQL, SQLite `CHECK` constraints, `UNIQUE` constraints, and SQL triggers (`0001`–`0005`)
+- **Testing & Tooling**: Vitest + `@cloudflare/vitest-plugin` (`workerd` + local D1), React Testing Library, Playwright (Chrome), ESLint, Prettier, Wrangler CLI, GitHub Actions
+
+---
+
+## 5. Architecture Overview
+
+Eventra deploys as a **single-origin modular monolith**: Cloudflare Workers serves `/api/*` first (`run_worker_first: ["/api/*"]`) via Express, and falls back to Workers Static Assets (`not_found_handling: "single-page-application"`) for the React SPA.
+
+```mermaid
+flowchart LR
+    User["Customer / Admin Browser"] -->|"HTTPS Single Origin"| Edge["Cloudflare Worker Edge"]
+    Edge -->|"/api/* (run_worker_first)"| Adapter["httpServerHandler (cloudflare:node)"]
+    Edge -->|"Static / SPA Fallback"| Assets["Workers Static Assets (React SPA)"]
+    Adapter --> Express["Express.js Modular Monolith"]
+    Express --> AuthMW["Auth & RBAC Middleware (jose JWT + Origin/CSRF)"]
+    Express --> Modules["Domain Modules (auth, events, bookings, health)"]
+    Modules --> D1[("Cloudflare D1 SQLite")]
+```
+
+### Authentication Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Browser
+    participant API as Express Worker
+    participant D1 as Cloudflare D1
+
+    Browser->>API: POST /api/auth/login { email, password }
+    API->>D1: Increment D1 rate_limits counter (429 if > 10/min)
+    API->>D1: SELECT user by lower(trim(email))
+    API->>API: Verify PBKDF2-HMAC-SHA256 (100k, timingSafeEqual)
+    API->>API: Sign HS256 JWT (jose, 24h exp)
+    API-->>Browser: 200 OK + Set-Cookie eventra_session (HttpOnly, SameSite=Lax, Secure on HTTPS)
+    Browser->>API: Subsequent mutations include Cookie + X-Requested-With: Eventra
+```
+
+For full architectural specs, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/API.md](docs/API.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
+
+---
+
+## 6. Repository Structure
+
+```text
+eventra/
+├── apps/
+│   ├── api/
+│   │   ├── migrations/              # Canonical D1 SQL migrations & integrity triggers (0001-0005)
+│   │   ├── src/
+│   │   │   ├── db/                  # Drizzle D1 schema
+│   │   │   ├── errors/              # AppError & SQLite constraint error mapper
+│   │   │   ├── middleware/          # Auth, RBAC, CSRF/Origin, D1 rate limit, logging, security headers
+│   │   │   ├── modules/             # auth, events, bookings controllers/services/repositories
+│   │   │   ├── utils/               # PBKDF2/JWT crypto, OpenAPI 3.1 generator
+│   │   │   ├── app.ts               # Express application factory
+│   │   │   └── worker.ts            # Cloudflare Workers entrypoint (httpServerHandler)
+│   │   └── tests/                   # unit/, integration/, concurrency/ running inside workerd + D1
+│   └── web/
+│       ├── public/images/events/    # Local curated SVG event category artwork
+│       └── src/                     # React SPA pages, features, UI primitives, RTL tests
+├── packages/
+│   └── shared/                      # Shared Zod schemas, error codes, currency helpers, TypeScript types
+├── e2e/                             # Playwright browser test suite
+├── scripts/                         # Wrangler wrapper, D1 seed SQL generator, E2E & concurrency runners
+├── docs/                            # Requirements, architecture, API, DB, design system, ADRs, screenshots/
+├── prompts/                         # AI conversation history export directory
+├── reports/                         # Coverage & Playwright reports + TEST_REPORT.md
+├── .github/workflows/ci.yml         # Automated CI verification workflow
+├── wrangler.jsonc                   # Staging & production Worker/D1/Assets bindings
+├── .dev.vars.example                # Local Worker secret template
+└── package.json                     # Workspace scripts
+```
+
+---
+
+## 7. Local Development & Verification Setup
+
+### Prerequisites
+- Node.js `>= 22` (verified on `v24.18.0`) & npm (`v11.16.0`)
+- Google Chrome or Chromium for Playwright E2E tests (no Docker or PostgreSQL needed)
+
+### Environment Configuration
+Copy the example environment file for local Wrangler runs:
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+Edit `.dev.vars` to set a development `JWT_SECRET` (minimum 32 characters) and `APP_ORIGIN` (`http://localhost:5173` for `npm run dev`, or `http://127.0.0.1:8787` when running standalone `wrangler dev`). Never commit `.dev.vars` or real production secrets.
+
+### Database Migrations, Seed & Startup
+
+```bash
+# 1. Install workspace dependencies
+npm install
+
+# 2. Apply SQL migrations to local Cloudflare D1
+npm run db:migrate:local
+
+# 3. Seed idempotent demo accounts, events across all categories, and sample bookings
+npm run db:seed:local
+
+# 4. Start concurrent Vite frontend (http://localhost:5173) + Wrangler Worker API (http://localhost:8787)
+npm run dev
+```
+
+### Local Demo Accounts (Development / Local Seed Only)
+
+| Role | Email | Password |
+|---|---|---|
+| **Administrator** | `admin@eventra.local` | `AdminPass123!` |
+| **Customer** | `alex@eventra.local` | `UserPass123!` |
+
+*(You can also register fresh `USER` accounts anytime at `/register`. Seeded event start dates are generated relative to seed time so upcoming/nearly-sold-out/sold-out/past states stay active.)*
+
+---
+
+## 8. API Overview
+
+Full OpenAPI 3.1 JSON is served dynamically at `GET /api/openapi.json` and documented in [docs/API.md](docs/API.md).
+
+| Method | Endpoint | Access | Notes |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | Public | Always creates `USER`; enforces unique email |
+| `POST` | `/api/auth/login` | Public | Returns HTTP-only JWT cookie; D1 rate limited |
+| `POST` | `/api/auth/logout` | Public | Clears HTTP-only session cookie |
+| `GET` | `/api/auth/me` | Authenticated | Restores active user profile |
+| `GET` | `/api/events` | Authenticated | Upcoming non-deleted events (`startsAt > now`) |
+| `GET` | `/api/events/search` | Authenticated | Server-side search (`q`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`, `availableOnly`, `sort`, `page`, `limit`) |
+| `GET` | `/api/events/:id` | Authenticated | Single non-deleted event details |
+| `POST` | `/api/events` | `ADMIN` | Creates event with uppercase normalized `eventCode` |
+| `PUT` | `/api/events/:id` | `ADMIN` | Updates event; preserves historical booking prices |
+| `DELETE` | `/api/events/:id` | `ADMIN` | Soft-deletes when 0 confirmed bookings exist (`409` otherwise) |
+| `POST` | `/api/events/:id/add-seats` | `ADMIN` | Atomically increases `totalSeats` & `availableSeats` |
+| `GET` | `/api/admin/events` | `ADMIN` | All non-deleted events + real D1 overview metrics |
+| `POST` | `/api/events/:id/book` | Authenticated | Atomically books tickets and snapshots `unitPriceMinor` |
+| `GET` | `/api/bookings/me` | Authenticated | Logged-in user's bookings ordered by `bookedAt DESC` |
+| `GET` | `/api/bookings/:id` | Owner | Single booking details |
+| `POST` | `/api/bookings/:id/cancel` | Owner | Cancels `CONFIRMED` booking before start & restores seats |
+| `GET` | `/api/health` / `/api/ready` | Public | Worker liveness & D1 connectivity readiness |
+
+---
+
+## 9. Database Design & Consistency Strategy
+
+Cloudflare D1 executes on SQLite without `SELECT ... FOR UPDATE` or interactive multi-round-trip `BEGIN`/`COMMIT` transactions. Eventra enforces inventory invariants directly inside the SQLite write transaction via `CHECK` constraints and triggers in [0004_booking_integrity_triggers.sql](apps/api/migrations/0004_booking_integrity_triggers.sql).
+
+```mermaid
+erDiagram
+    USERS ||--o{ EVENTS : "creates (created_by)"
+    USERS ||--o{ BOOKINGS : "places (user_id)"
+    EVENTS ||--o{ BOOKINGS : "receives (event_id)"
+    USERS {
+        text id PK
+        text email UK
+        text role "USER | ADMIN"
+    }
+    EVENTS {
+        text id PK
+        text event_code UK
+        integer ticket_price_minor "INR paise"
+        integer total_seats
+        integer available_seats
+        text starts_at
+        text deleted_at
+    }
+    BOOKINGS {
+        text id PK
+        text booking_reference UK
+        text user_id FK
+        text event_id FK
+        integer tickets
+        integer unit_price_minor
+        integer total_price_minor
+        text status "CONFIRMED | CANCELLED"
+    }
+```
+
+### Atomic Booking & Cancellation Sequences
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client
+    participant API as Express Worker
+    participant D1 as Cloudflare D1
+    Client->>API: POST /api/events/:id/book { tickets }
+    API->>D1: INSERT INTO bookings SELECT ... FROM events WHERE id=? AND deleted_at IS NULL AND starts_at > ? AND available_seats >= ?
+    Note over D1: BEFORE INSERT & AFTER INSERT triggers atomically check capacity/time and decrement available_seats
+    API-->>Client: 201 Created (snapshot price) OR 409 Insufficient/SoldOut/Started
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client
+    participant API as Express Worker
+    participant D1 as Cloudflare D1
+    Client->>API: POST /api/bookings/:id/cancel
+    API->>D1: UPDATE bookings SET status='CANCELLED', cancelled_at=? WHERE id=? AND user_id=? AND status='CONFIRMED' AND EXISTS (SELECT 1 FROM events e WHERE e.id=bookings.event_id AND e.starts_at > ?)
+    Note over D1: AFTER UPDATE OF status restores available_seats += OLD.tickets exactly once
+    API-->>Client: 200 OK OR 403/404/409
+```
+
+**Guaranteed Invariant:** `total_seats = available_seats + SUM(tickets WHERE status = 'CONFIRMED')` with `0 <= available_seats <= total_seats`.
+
+---
+
+## 10. TDD Process & Test Execution
+
+This repository was developed using Red-Green-Refactor cycles (see `git log --oneline`) with AI co-authorship trailers.
+
+### Available Commands
+
+```bash
+npm run lint              # ESLint check across all workspaces
+npm run format:check      # Prettier formatting check
+npm run typecheck         # TypeScript strict check across shared, api, web
+npm run test              # Backend + frontend Vitest suites
+npm run test:unit         # Backend unit + frontend RTL tests
+npm run test:integration  # Backend Workers/D1 integration suite
+npm run test:concurrency  # Backend parallel D1 concurrency suite
+npm run test:coverage     # Full coverage generation -> reports/backend & reports/frontend
+npm run test:e2e          # End-to-end Playwright Chrome suite against local wrangler dev
+npm run build             # Build SPA + dry-run Worker bundle
+```
+
+### Latest Verified Test Results (`2026-12-10`)
+- **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions). Includes 4 real D1 concurrency tests.
+- **Frontend (`@eventra/web`)**: **18 / 18 passed** across 8 test files (**80.36% lines**, 79.54% stmts, 75.62% branches, 70.00% functions).
+- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** (`33.2s` in Chrome against `wrangler dev` + local D1, `0` console/page errors).
+- **HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** against local `wrangler dev`.
+- **Static Checks & Build**: `npm run typecheck`, `npm run lint`, and `npm run build` all passed with `0` errors.
+
+Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md).
+
+---
+
+## 11. Cloudflare Deployment Guide
+
+Cloudflare D1 databases have been provisioned in `wrangler.jsonc`:
+- **Staging D1**: `eventra-staging-db` (`37127a90-b117-4ba1-a68e-c485c36ea1c7`) — remote migrations (`0001`–`0005`) and demo seed applied & verified (`invariant_diff = 0`).
+- **Production D1**: `eventra-production-db` (`df624e8b-68ec-485b-9d6b-6ceec729b5dd`) — provisioned; awaiting migration & Worker deploy.
+
+Once authenticated locally with Cloudflare (`npx wrangler login`):
+
+```bash
+# Staging
+npm run db:migrate:staging
+npx wrangler secret put JWT_SECRET --env staging
+npm run deploy:staging
+BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs
+E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e
+
+# Production
+npm run db:migrate:production
+npx wrangler secret put JWT_SECRET --env production
+npm run deploy:production
+```
+
+Observability logs (`head_sampling_rate: 1`) and traces (`head_sampling_rate: 0.1`) are enabled in `wrangler.jsonc`; inspect live Worker logs via `npx wrangler tail --env production`.
+
+---
+
+## 12. Known Limitations & Trade-Offs
+
+- **Remote Worker Deployment Pending Local CLI Auth**: Staging and production Worker uploads (`npm run deploy:staging` / `npm run deploy:production`) could not be executed by the agent because `npx wrangler whoami` returned unauthenticated on the local shell; live `.workers.dev` URLs will become active once `npx wrangler login` is executed.
+- **PBKDF2 Iteration Cap on Workers**: Cloudflare Workers' Web Crypto runtime caps `PBKDF2` at `100,000` iterations (`NotSupportedError` above 100k), whereas OWASP recommends 600k for PBKDF2-SHA256 (`docs/DECISIONS.md` ADR-003).
+- **Stateless JWT Logout**: `/api/auth/logout` clears the HTTP-only cookie; without a server-side token blocklist table, an extracted JWT remains valid until its 24-hour `exp` (`docs/DECISIONS.md` ADR-004).
+- **No Online Payment Collection**: Consistent with the Incubyte specification, bookings record INR prices without payment processing or monetary refunds on cancellation.
+
+---
+
+## My AI Usage
+
+### Tools Used
+- **ChatGPT**: Used initially to produce the structured specification and Master Development Prompt for Eventra.
+- **Google Antigravity**: Used throughout architecture design, Cloudflare D1/Workers infrastructure provisioning, Red-Green-Refactor implementation, React frontend creation, automated testing, screenshot inspection, and documentation.
+
+### How Each Tool Contributed
+- **Infrastructure Adaptation**: Antigravity adapted the original PostgreSQL/Docker plan into a single-origin Cloudflare Workers + D1 + Workers Static Assets architecture (`wrangler.jsonc`, `httpServerHandler` from `cloudflare:node`, Drizzle + SQLite triggers), and provisioned/migrated/seeded remote `eventra-staging-db`.
+- **TDD Implementation**: Antigravity authored test suites before feature implementations across `apps/api/tests` (Vitest + `@cloudflare/vitest-plugin`) and `apps/web/src/tests` (React Testing Library), committed in Red-Green-Refactor order with `Co-authored-by: Google Antigravity <AI@users.noreply.github.com>`.
+- **Browser & Visual Verification**: Antigravity authored and ran `e2e/eventra.spec.ts` (Playwright) and visually inspected captured screenshots under `docs/screenshots/`.
+
+### Validation & Problems Identified/Corrected
+- **Workers Password Hashing Limit**: Initial `bcryptjs` cost-10 design risked exceeding Cloudflare Workers Free Plan CPU budgets, and PBKDF2 > 100k iterations fails in `workerd`. Replaced with native Web Crypto `PBKDF2-HMAC-SHA256` at `100,000` iterations + `timingSafeEqual`.
+- **Playwright UI & Layout Defects**: Visual inspection of initial E2E screenshots caught clipped table badges on desktop, loading-delay flicker on mobile booking cards, and an overlapping toast notification banner; these were fixed with `whitespace-nowrap`, explicit hydration waits, and non-overlapping toast offsets before re-running E2E.
+- **Windows Sandbox & Bundle Optimization**: Fixed Wrangler `XDG_CONFIG_HOME` permissions via `scripts/run-wrangler.mjs`, cleared proxy overrides for local E2E loopback in `scripts/run-e2e.mjs`, and switched `@fontsource` imports to Latin-only subsets (`apps/web/src/main.tsx`), halving static asset upload size.
+- **Validation**: All claimed behavior was verified directly against `npm run typecheck`, `npm run lint`, `npm run build`, `@cloudflare/vitest-plugin` API coverage (`96.06%` lines), RTL coverage (`80.36%` lines), Playwright E2E (`3/3`), and local `wrangler dev` HTTP concurrency (`7/7`).
+
+### Personal Review & Submission Notes
+- *[Candidate Reflection Required Before Submission: Describe which sections, architectural decisions, or code paths you personally reviewed, tested, or modified, and how AI affected your workflow.]*
+- **AI Conversation History**: Complete original transcripts must be exported/placed by the candidate inside [prompts/](prompts/) prior to submission (see [prompts/README.md](prompts/README.md)).
