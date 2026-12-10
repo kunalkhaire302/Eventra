@@ -7,6 +7,7 @@ import {
   type PaginationMeta,
 } from "@eventra/shared";
 import { AppError } from "../../errors/AppError.js";
+import { mapSqliteDomainError } from "../../errors/sqliteErrors.js";
 
 interface RawEventRow {
   id: string;
@@ -235,15 +236,7 @@ export class EventsRepository {
       }
       return mapEventRow(row);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("UNIQUE constraint failed") && msg.includes("event_code")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_CODE_ALREADY_EXISTS,
-          `Event code '${params.eventCode}' is already in use.`,
-        );
-      }
-      throw error;
+      throw mapSqliteDomainError(error, params.eventCode) ?? error;
     }
   }
 
@@ -314,23 +307,7 @@ export class EventsRepository {
       }
       return mapEventRow(row);
     } catch (error) {
-      if (error instanceof AppError) throw error;
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("UNIQUE constraint failed") && msg.includes("event_code")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_CODE_ALREADY_EXISTS,
-          `Event code '${patch.eventCode}' is already in use.`,
-        );
-      }
-      if (msg.includes("ERR_EVENT_PAST_RESCHEDULE")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_PAST_RESCHEDULE,
-          "Cannot reschedule an event with confirmed bookings into the past.",
-        );
-      }
-      throw error;
+      throw mapSqliteDomainError(error, patch.eventCode) ?? error;
     }
   }
 
@@ -347,16 +324,7 @@ export class EventsRepository {
         throw new AppError(404, ERROR_CODES.NOT_FOUND, "Event not found.");
       }
     } catch (error) {
-      if (error instanceof AppError) throw error;
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("ERR_EVENT_HAS_CONFIRMED_BOOKINGS")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_HAS_CONFIRMED_BOOKINGS,
-          "Cannot delete an event that has confirmed bookings.",
-        );
-      }
-      throw error;
+      throw mapSqliteDomainError(error) ?? error;
     }
   }
 

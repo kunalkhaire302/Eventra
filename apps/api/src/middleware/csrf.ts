@@ -48,12 +48,14 @@ export function createCsrfOriginMiddleware(getEnv: () => AppBindings) {
 
     const env = getEnv();
     const allowedOrigins = new Set<string>();
-    const host = req.get("host");
-    if (host) {
-      const proto = req.header("x-forwarded-proto") || req.protocol || "http";
-      allowedOrigins.add(`${proto}://${host}`);
-      allowedOrigins.add(`http://${host}`);
-      allowedOrigins.add(`https://${host}`);
+    for (const h of [req.header("x-forwarded-host"), req.get("host")]) {
+      if (h) {
+        const cleanHost = h.split(",")[0]?.trim();
+        if (cleanHost) {
+          allowedOrigins.add(`http://${cleanHost}`);
+          allowedOrigins.add(`https://${cleanHost}`);
+        }
+      }
     }
     const configuredOrigin = normalizeOrigin(env.APP_ORIGIN);
     if (configuredOrigin) {

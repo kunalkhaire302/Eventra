@@ -5,6 +5,7 @@ import {
   type EventCategory,
 } from "@eventra/shared";
 import { AppError } from "../../errors/AppError.js";
+import { mapSqliteDomainError } from "../../errors/sqliteErrors.js";
 
 interface RawBookingRow {
   id: string;
@@ -110,28 +111,7 @@ export class BookingsRepository {
         return mapBookingRow(inserted);
       }
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("ERR_EVENT_STARTED")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_STARTED,
-          "This event has already started and can no longer be booked.",
-        );
-      }
-      if (msg.includes("ERR_SOLD_OUT")) {
-        throw new AppError(409, ERROR_CODES.SOLD_OUT, "This event is sold out.");
-      }
-      if (msg.includes("ERR_INSUFFICIENT_SEATS")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.INSUFFICIENT_SEATS,
-          "Not enough seats are available for this booking.",
-        );
-      }
-      if (msg.includes("ERR_EVENT_DELETED") || msg.includes("ERR_EVENT_NOT_FOUND")) {
-        throw new AppError(404, ERROR_CODES.NOT_FOUND, "Event not found.");
-      }
-      throw error;
+      throw mapSqliteDomainError(error) ?? error;
     }
 
     // Diagnose why the atomic INSERT ... SELECT matched 0 rows
@@ -238,22 +218,7 @@ export class BookingsRepository {
         return mapBookingRow(updated);
       }
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("ERR_ALREADY_CANCELLED")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.ALREADY_CANCELLED,
-          "This booking has already been cancelled.",
-        );
-      }
-      if (msg.includes("ERR_EVENT_STARTED")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EVENT_STARTED,
-          "Bookings cannot be cancelled after the event has started.",
-        );
-      }
-      throw error;
+      throw mapSqliteDomainError(error) ?? error;
     }
 
     const current = await this.db

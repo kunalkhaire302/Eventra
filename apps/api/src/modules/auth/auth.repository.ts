@@ -1,5 +1,5 @@
-import { ERROR_CODES, type PublicUser, type UserRole } from "@eventra/shared";
-import { AppError } from "../../errors/AppError.js";
+import { type PublicUser, type UserRole } from "@eventra/shared";
+import { mapSqliteDomainError } from "../../errors/sqliteErrors.js";
 
 export interface UserWithSecret extends PublicUser {
   passwordHash: string;
@@ -54,15 +54,7 @@ export class AuthRepository {
         .bind(params.id, params.name, params.email, params.passwordHash, params.nowIso)
         .run();
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("UNIQUE constraint failed") || msg.includes("users.email")) {
-        throw new AppError(
-          409,
-          ERROR_CODES.EMAIL_ALREADY_EXISTS,
-          "An account with this email already exists.",
-        );
-      }
-      throw error;
+      throw mapSqliteDomainError(error) ?? error;
     }
 
     return {
