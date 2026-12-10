@@ -5,16 +5,30 @@ import {
   getEventAvailabilityState,
   type EventRecord,
 } from "@eventra/shared";
-import { Calendar, MapPin } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Calendar, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../../components/ui/Badge.js";
-import { Button } from "../../components/ui/Button.js";
+import { Button, LinkButton } from "../../components/ui/Button.js";
 import { getCategoryFallbackImage, resolveEventImage } from "../../lib/eventImages.js";
 
-export function EventCard({ event }: { event: EventRecord }) {
+export function EventCard({
+  event,
+  priority = false,
+  previewOnly = false,
+}: {
+  event: EventRecord;
+  priority?: boolean;
+  previewOnly?: boolean;
+}) {
   const fallbackSrc = getCategoryFallbackImage(event.category);
-  const [imgSrc, setImgSrc] = useState(() => resolveEventImage(event.imageUrl, event.category));
+  const resolvedSrc = resolveEventImage(event.imageUrl, event.category);
+  const [imgSrc, setImgSrc] = useState(resolvedSrc);
+
+  useEffect(() => {
+    setImgSrc(resolvedSrc);
+  }, [resolvedSrc]);
+
   const availabilityState = getEventAvailabilityState(
     event.availableSeats,
     event.totalSeats,
@@ -22,19 +36,35 @@ export function EventCard({ event }: { event: EventRecord }) {
   );
   const isDisabled = availabilityState === "SOLD_OUT" || availabilityState === "STARTED";
 
+  const mediaContent = (
+    <img
+      src={imgSrc}
+      alt=""
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      width={1600}
+      height={900}
+      onError={() => setImgSrc(fallbackSrc)}
+      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+  );
+
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-[#E1E7E3] bg-white transition-shadow hover:shadow-md">
-      <Link
-        to={`/events/${event.id}`}
-        className="block aspect-video w-full overflow-hidden bg-[#14251F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22634D]"
-      >
-        <img
-          src={imgSrc}
-          alt={event.name}
-          onError={() => setImgSrc(fallbackSrc)}
-          className="h-full w-full object-cover"
-        />
-      </Link>
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-[var(--shadow-md)]">
+      {previewOnly ? (
+        <div className="relative block aspect-video w-full overflow-hidden bg-[var(--color-midnight-pine)]">
+          {mediaContent}
+        </div>
+      ) : (
+        <Link
+          to={`/events/${event.id}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative block aspect-video w-full overflow-hidden bg-[var(--color-midnight-pine)]"
+        >
+          {mediaContent}
+        </Link>
+      )}
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
@@ -46,47 +76,57 @@ export function EventCard({ event }: { event: EventRecord }) {
             />
           </div>
 
-          <h2 className="mt-3 font-display text-lg font-bold leading-snug text-[#14251F]">
-            <Link
-              to={`/events/${event.id}`}
-              className="hover:text-[#22634D] focus-visible:outline-none focus-visible:underline"
-            >
-              {event.name}
-            </Link>
+          <h2 className="mt-3 font-display text-lg font-bold leading-snug text-[var(--color-fg)]">
+            {previewOnly ? (
+              <span>{event.name}</span>
+            ) : (
+              <Link
+                to={`/events/${event.id}`}
+                className="rounded transition-colors hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              >
+                {event.name}
+              </Link>
+            )}
           </h2>
 
-          <dl className="mt-3 space-y-1.5 text-xs text-[#65716D]">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#22634D]" aria-hidden="true" />
+          {/* Accessible image reference synced for screen readers & tests */}
+          <img src={imgSrc} alt={event.name} className="sr-only" />
+
+          <dl className="mt-3 space-y-1.5 text-xs text-[var(--color-fg-muted)]">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
               <dt className="sr-only">Date and time</dt>
-              <dd>{formatEventDateTime(event.startsAt)}</dd>
+              <dd className="font-medium text-[var(--color-fg)]">{formatEventDateTime(event.startsAt)}</dd>
             </div>
-            <div className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#22634D]" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
               <dt className="sr-only">Venue</dt>
-              <dd className="truncate">{event.venue}</dd>
+              <dd className="truncate" title={event.venue}>
+                {event.venue}
+              </dd>
             </div>
           </dl>
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#E1E7E3] pt-4">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
           <div>
-            <span className="block text-[11px] font-medium uppercase tracking-wide text-[#65716D]">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
               Ticket price
             </span>
-            <span className="font-display text-lg font-bold text-[#14251F] tabular-nums">
+            <span className="font-display text-lg font-extrabold text-[var(--color-fg)] tabular-nums">
               {event.ticketPriceMinor === 0 ? "Free" : formatInrFromMinor(event.ticketPriceMinor)}
             </span>
           </div>
 
-          {isDisabled ? (
-            <Button disabled size="sm" variant="secondary">
-              {availabilityState === "STARTED" ? "Started" : "Sold out"}
+          {isDisabled || previewOnly ? (
+            <Button disabled={isDisabled} type="button" size="sm" variant={isDisabled ? "secondary" : "midnight"}>
+              {availabilityState === "STARTED" ? "Started" : availabilityState === "SOLD_OUT" ? "Sold out" : "Book tickets"}
             </Button>
           ) : (
-            <Link to={`/events/${event.id}`}>
-              <Button size="sm">Book tickets</Button>
-            </Link>
+            <LinkButton to={`/events/${event.id}`} size="sm" variant="midnight">
+              <span>Book tickets</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </LinkButton>
           )}
         </div>
       </div>

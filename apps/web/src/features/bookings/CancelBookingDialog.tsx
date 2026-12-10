@@ -47,36 +47,36 @@ export function CancelBookingDialog({
         }
       }}
       title="Cancel ticket reservation?"
-      description="Cancelling releases your reserved seats back into public availability immediately."
+      description="Cancelling marks this reservation as cancelled and restores seats to available inventory."
     >
       <div className="space-y-4">
-        <dl className="space-y-2 rounded-lg border border-[#E1E7E3] bg-[#F7F7F2] p-4 text-sm">
+        <dl className="space-y-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-[#65716D]">Event</dt>
-            <dd className="text-right font-semibold text-[#14251F]">
+            <dt className="text-[var(--color-fg-muted)]">Event</dt>
+            <dd className="text-right font-semibold text-[var(--color-fg)]">
               {booking.event?.name ?? "Event"}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-[#65716D]">Booking reference</dt>
-            <dd className="font-mono font-semibold text-[#14251F]">
+            <dt className="text-[var(--color-fg-muted)]">Booking reference</dt>
+            <dd className="font-mono font-semibold text-[var(--color-fg)] tabular-nums">
               {booking.bookingReference}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-[#65716D]">Tickets released</dt>
-            <dd className="font-semibold text-[#14251F] tabular-nums">{booking.tickets}</dd>
+            <dt className="text-[var(--color-fg-muted)]">Tickets released</dt>
+            <dd className="font-semibold text-[var(--color-fg)] tabular-nums">{booking.tickets}</dd>
           </div>
         </dl>
 
-        <p className="text-xs text-[#65716D]">
-          Note: Because no online payment is processed in this application, cancellation updates your booking status to Cancelled and restores seat availability without a payment gateway refund.
+        <p className="text-xs leading-relaxed text-[var(--color-fg-muted)]">
+          Cancellation is permitted only for the booking owner prior to event start and cannot be undone. No payment gateway refund applies in assessment mode.
         </p>
 
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-lg border border-[#FECACA] bg-[#FEE2E2]/60 px-3 py-2 text-sm text-[#991B1B]"
+            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3 py-2 text-sm font-medium text-[#991B1B]"
           >
             {errorMsg}
           </div>

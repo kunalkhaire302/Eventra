@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { PageHeader } from "../../components/ui/Navigation.js";
 import { useToast } from "../../components/ui/Toast.js";
 import { EventForm, type EventFormSubmitPayload } from "../../features/admin/EventForm.js";
 import { queryKeys } from "../../lib/queryKeys.js";
@@ -26,21 +26,17 @@ export function AdminEventNewPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <Link
-        to="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22634D] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to events
-      </Link>
-
-      <div>
-        <h1 className="font-display text-3xl font-extrabold text-[#14251F]">Create new event</h1>
-        <p className="mt-1 text-sm text-[#65716D]">
-          Publish a new upcoming event with unique event code and initial seat inventory.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Event Publishing"
+        title="Create new event"
+        description="Publish a new upcoming event with unique event code and initial seat inventory."
+        breadcrumbs={[
+          { label: "Admin", to: "/admin" },
+          { label: "Manage events", to: "/admin/events" },
+          { label: "Create event" },
+        ]}
+      />
 
       <EventForm
         mode="create"

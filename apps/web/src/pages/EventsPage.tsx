@@ -1,10 +1,13 @@
 import { CATEGORY_LABELS, EVENT_CATEGORIES } from "@eventra/shared";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CalendarX, RotateCcw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { CategoryChip, FilterChip } from "../components/ui/Badge.js";
 import { Button } from "../components/ui/Button.js";
-import { Input } from "../components/ui/Input.js";
+import { EmptyState, ErrorState } from "../components/ui/Feedback.js";
+import { Input, Select } from "../components/ui/Input.js";
+import { Pagination } from "../components/ui/Navigation.js";
 import { EventCardSkeleton } from "../components/ui/Skeleton.js";
 import { EventCard } from "../features/events/EventCard.js";
 import { queryKeys, type EventSearchQueryParams } from "../lib/queryKeys.js";
@@ -12,9 +15,6 @@ import { eventsService } from "../services/eventsService.js";
 
 export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [searchDraft, setSearchDraft] = useState(searchParams.get("q") ?? "");
-  const [showFilters, setShowFilters] = useState(false);
-
   const q = searchParams.get("q") ?? "";
   const category = searchParams.get("category") ?? "";
   const venue = searchParams.get("venue") ?? "";
@@ -26,21 +26,34 @@ export function EventsPage() {
   const sort = (searchParams.get("sort") as EventSearchQueryParams["sort"]) || "date_asc";
   const page = Math.max(1, Number(searchParams.get("page") || "1") || 1);
 
-  // Debounce free-text search into URL searchParams
+  const [searchDraft, setSearchDraft] = useState(q);
+  const [showFilters, setShowFilters] = useState(false);
+  const prevUrlQRef = useRef(q);
+
+  // Sync URL query back to searchDraft on browser Back/Forward or external reset
   useEffect(() => {
+    if (prevUrlQRef.current !== q) {
+      prevUrlQRef.current = q;
+      setSearchDraft(q);
+    }
+  }, [q]);
+
+  // Debounce user-typed searchDraft into URL params without overwriting restored URLs
+  useEffect(() => {
+    const trimmed = searchDraft.trim();
+    if (trimmed === q) return;
     const timer = window.setTimeout(() => {
-      if (searchDraft !== q) {
-        setSearchParams((prev) => {
-          const next = new URLSearchParams(prev);
-          if (searchDraft.trim()) {
-            next.set("q", searchDraft.trim());
-          } else {
-            next.delete("q");
-          }
-          next.set("page", "1");
-          return next;
-        });
-      }
+      prevUrlQRef.current = trimmed;
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (trimmed) {
+          next.set("q", trimmed);
+        } else {
+          next.delete("q");
+        }
+        next.set("page", "1");
+        return next;
+      });
     }, 280);
     return () => window.clearTimeout(timer);
   }, [searchDraft, q, setSearchParams]);
@@ -61,6 +74,7 @@ export function EventsPage() {
   };
 
   const clearFilters = () => {
+    prevUrlQRef.current = "";
     setSearchDraft("");
     setSearchParams(new URLSearchParams());
   };
@@ -89,40 +103,131 @@ export function EventsPage() {
     limit: 12,
   };
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: queryKeys.events.search(filters),
     queryFn: ({ signal }) => eventsService.search(filters, signal),
     enabled: !rangeValidationError,
   });
 
-  const hasActiveFilters = Boolean(
-    q || category || venue || startDate || endDate || minPrice || maxPrice || availableOnly,
-  );
+  const activeFilterItems: Array<{ key: string; label: string; clear: () => void }> = [];
+  if (q) {
+    activeFilterItems.push({
+      key: "q",
+      label: `Search: ${q}`,
+      clear: () => {
+        prevUrlQRef.current = "";
+        setSearchDraft("");
+        updateParam("q", "");
+      },
+    });
+  }
+  if (category) {
+    const label = CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS] ?? category;
+    activeFilterItems.push({
+      key: "category",
+      label: `Category: ${label}`,
+      clear: () => updateParam("category", ""),
+    });
+  }
+  if (venue) {
+    activeFilterItems.push({
+      key: "venue",
+      label: `Venue: ${venue}`,
+      clear: () => updateParam("venue", ""),
+    });
+  }
+  if (minPrice) {
+    activeFilterItems.push({
+      key: "minPrice",
+      label: `Min ₹${minPrice}`,
+      clear: () => updateParam("minPrice", ""),
+    });
+  }
+  if (maxPrice) {
+    activeFilterItems.push({
+      key: "maxPrice",
+      label: `Max ₹${maxPrice}`,
+      clear: () => updateParam("maxPrice", ""),
+    });
+  }
+  if (startDate) {
+    activeFilterItems.push({
+      key: "startDate",
+      label: `From ${startDate}`,
+      clear: () => updateParam("startDate", ""),
+    });
+  }
+  if (endDate) {
+    activeFilterItems.push({
+      key: "endDate",
+      label: `To ${endDate}`,
+      clear: () => updateParam("endDate", ""),
+    });
+  }
+  if (availableOnly) {
+    activeFilterItems.push({
+      key: "availableOnly",
+      label: "Available seats only",
+      clear: () => updateParam("availableOnly", false),
+    });
+  }
+
+  const advancedFilterCount = [venue, minPrice, maxPrice, startDate, endDate, availableOnly].filter(
+    Boolean,
+  ).length;
+  const hasActiveFilters = activeFilterItems.length > 0;
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col justify-between gap-4 border-b border-[#E1E7E3] pb-6 md:flex-row md:items-end">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#14251F] sm:text-4xl">
-            Find your next experience.
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#65716D] sm:text-base">
-            Browse upcoming concerts, technology conferences, workshops, and sporting fixtures with live seat availability.
-          </p>
-        </div>
+      {/* Compact Midnight Botanical editorial intro */}
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] px-6 py-7 text-white shadow-[var(--shadow-sm)] sm:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-[var(--color-accent-lime)]/20"
+        />
+        <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-lime)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-midnight-pine)]">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Live Marketplace
+            </span>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Find your next experience.
+            </h1>
+            <p className="max-w-2xl text-sm text-white/80 sm:text-base">
+              Browse upcoming concerts, technology conferences, theatre, workshops, and sporting fixtures with live seat inventory.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-3 text-sm text-[#65716D]">
-          <span className="tabular-nums font-medium text-[#14251F]">
-            {data ? `${data.pagination.totalItems} upcoming event${data.pagination.totalItems === 1 ? "" : "s"}` : "Loading events..."}
-          </span>
+          <div
+            aria-live="polite"
+            className="shrink-0 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white tabular-nums"
+          >
+            {rangeValidationError ? (
+              <span className="font-semibold text-[var(--color-accent-lime)]">
+                Adjust filter range
+              </span>
+            ) : data ? (
+              <span className="font-semibold text-[var(--color-accent-lime)]">
+                {`${data.pagination.totalItems} upcoming event${data.pagination.totalItems === 1 ? "" : "s"}`}
+                {isFetching && !isLoading ? " • Updating" : ""}
+              </span>
+            ) : (
+              <span>Loading events...</span>
+            )}
+          </div>
         </div>
       </section>
 
-      <section aria-label="Search and filter events" className="space-y-4 rounded-xl border border-[#E1E7E3] bg-white p-4 sm:p-5">
+      {/* Search, categories & progressive filters */}
+      <section
+        aria-label="Search and filter events"
+        className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
+      >
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#65716D]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-fg-muted)]"
               aria-hidden="true"
             />
             <label htmlFor="event-search-input" className="sr-only">
@@ -142,25 +247,30 @@ export function EventsPage() {
             <label htmlFor="sort-select" className="sr-only">
               Sort events
             </label>
-            <select
+            <Select
               id="sort-select"
               value={sort}
               onChange={(e) => updateParam("sort", e.target.value)}
-              className="min-h-10 rounded-lg border border-[#E1E7E3] bg-white px-3 text-sm text-[#14251F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22634D]"
+              className="w-auto min-w-[165px]"
             >
               <option value="date_asc">Soonest first</option>
               <option value="date_desc">Latest first</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
-            </select>
+            </Select>
 
             <Button
-              variant="outline"
+              variant={showFilters || advancedFilterCount > 0 ? "secondary" : "outline"}
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              Filters
+              <span>Filters</span>
+              {advancedFilterCount > 0 && (
+                <span className="rounded-full bg-[var(--color-midnight-pine)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent-lime)] tabular-nums">
+                  {advancedFilterCount}
+                </span>
+              )}
             </Button>
 
             {hasActiveFilters && (
@@ -172,38 +282,30 @@ export function EventsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          <button
-            type="button"
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter by category"
+        >
+          <CategoryChip
+            label="All categories"
+            active={category === ""}
             onClick={() => updateParam("category", "")}
-            className={`min-h-8 rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-              category === ""
-                ? "border-[#22634D] bg-[#22634D] text-white"
-                : "border-[#E1E7E3] bg-[#F7F7F2] text-[#14251F] hover:bg-[#E1E7E3]/60"
-            }`}
-          >
-            All categories
-          </button>
+          />
           {EVENT_CATEGORIES.map((cat) => (
-            <button
+            <CategoryChip
               key={cat}
-              type="button"
+              label={CATEGORY_LABELS[cat]}
+              active={category === cat}
               onClick={() => updateParam("category", category === cat ? "" : cat)}
-              className={`min-h-8 rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-                category === cat
-                  ? "border-[#22634D] bg-[#22634D] text-white"
-                  : "border-[#E1E7E3] bg-[#F7F7F2] text-[#14251F] hover:bg-[#E1E7E3]/60"
-              }`}
-            >
-              {CATEGORY_LABELS[cat]}
-            </button>
+            />
           ))}
         </div>
 
         {showFilters && (
-          <div className="grid gap-4 border-t border-[#E1E7E3] pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-4 border-t border-[var(--color-border)] pt-4 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label htmlFor="filter-venue" className="block text-xs font-medium text-[#65716D]">
+              <label htmlFor="filter-venue" className="block text-xs font-medium text-[var(--color-fg-muted)]">
                 Venue / City
               </label>
               <Input
@@ -216,7 +318,7 @@ export function EventsPage() {
             </div>
 
             <div>
-              <label htmlFor="filter-min-price" className="block text-xs font-medium text-[#65716D]">
+              <label htmlFor="filter-min-price" className="block text-xs font-medium text-[var(--color-fg-muted)]">
                 Min price (₹)
               </label>
               <Input
@@ -225,13 +327,14 @@ export function EventsPage() {
                 min={0}
                 placeholder="0"
                 value={minPrice}
+                hasError={Boolean(minPrice && maxPrice && Number(minPrice) > Number(maxPrice))}
                 onChange={(e) => updateParam("minPrice", e.target.value)}
-                className="mt-1"
+                className="mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-max-price" className="block text-xs font-medium text-[#65716D]">
+              <label htmlFor="filter-max-price" className="block text-xs font-medium text-[var(--color-fg-muted)]">
                 Max price (₹)
               </label>
               <Input
@@ -240,44 +343,47 @@ export function EventsPage() {
                 min={0}
                 placeholder="5000"
                 value={maxPrice}
+                hasError={Boolean(minPrice && maxPrice && Number(minPrice) > Number(maxPrice))}
                 onChange={(e) => updateParam("maxPrice", e.target.value)}
-                className="mt-1"
+                className="mt-1 tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-start-date" className="block text-xs font-medium text-[#65716D]">
+              <label htmlFor="filter-start-date" className="block text-xs font-medium text-[var(--color-fg-muted)]">
                 From date
               </label>
               <Input
                 id="filter-start-date"
                 type="date"
                 value={startDate}
+                hasError={Boolean(startDate && endDate && Date.parse(startDate) > Date.parse(endDate))}
                 onChange={(e) => updateParam("startDate", e.target.value)}
                 className="mt-1"
               />
             </div>
 
             <div>
-              <label htmlFor="filter-end-date" className="block text-xs font-medium text-[#65716D]">
+              <label htmlFor="filter-end-date" className="block text-xs font-medium text-[var(--color-fg-muted)]">
                 To date
               </label>
               <Input
                 id="filter-end-date"
                 type="date"
                 value={endDate}
+                hasError={Boolean(startDate && endDate && Date.parse(startDate) > Date.parse(endDate))}
                 onChange={(e) => updateParam("endDate", e.target.value)}
                 className="mt-1"
               />
             </div>
 
             <div className="sm:col-span-2 lg:col-span-5">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#14251F]">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--color-fg)]">
                 <input
                   type="checkbox"
                   checked={availableOnly}
                   onChange={(e) => updateParam("availableOnly", e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E1E7E3] accent-[#22634D]"
+                  className="h-4 w-4 rounded border-[var(--color-border)] accent-[var(--color-primary)]"
                 />
                 Show only events with seats available
               </label>
@@ -285,14 +391,26 @@ export function EventsPage() {
           </div>
         )}
 
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
+            <span className="text-xs font-medium text-[var(--color-fg-muted)]">Active filters:</span>
+            {activeFilterItems.map((chip) => (
+              <FilterChip key={chip.key} label={chip.label} onRemove={chip.clear} />
+            ))}
+          </div>
+        )}
+
         {rangeValidationError && (
-          <p role="alert" className="text-sm font-medium text-[#B91C1C]">
+          <div
+            role="alert"
+            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[#991B1B]"
+          >
             {rangeValidationError}
-          </p>
+          </div>
         )}
       </section>
 
-      {isLoading && (
+      {isLoading && !rangeValidationError && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <EventCardSkeleton key={idx} />
@@ -301,77 +419,43 @@ export function EventsPage() {
       )}
 
       {isError && !rangeValidationError && (
-        <div
-          role="alert"
-          className="rounded-xl border border-[#FECACA] bg-white p-8 text-center"
-        >
-          <p className="font-display text-lg font-bold text-[#14251F]">
-            Could not load events
-          </p>
-          <p className="mt-1 text-sm text-[#65716D]">
-            {error instanceof Error ? error.message : "Please try again."}
-          </p>
-          <Button onClick={() => refetch()} variant="outline" className="mt-4">
-            Try again
-          </Button>
-        </div>
+        <ErrorState
+          title="Could not load events"
+          message={error instanceof Error ? error.message : "Please try again."}
+          onRetry={() => refetch()}
+        />
       )}
 
       {!isLoading && !isError && !rangeValidationError && data && data.events.length === 0 && (
-        <div className="rounded-xl border border-[#E1E7E3] bg-white p-12 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F7F2] text-[#65716D]">
-            <CalendarX className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 font-display text-lg font-bold text-[#14251F]">
-            No matching upcoming events
-          </h2>
-          <p className="mt-1 text-sm text-[#65716D]">
-            Try broadening your search keywords, category, or price range.
-          </p>
-          {hasActiveFilters && (
-            <Button onClick={clearFilters} variant="outline" className="mt-4">
-              Clear all filters
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          icon={<CalendarX className="h-6 w-6" aria-hidden="true" />}
+          title="No matching upcoming events"
+          description="Try broadening your search keywords, category, or price range."
+          action={
+            hasActiveFilters ? (
+              <Button onClick={clearFilters} variant="outline">
+                Clear all filters
+              </Button>
+            ) : undefined
+          }
+        />
       )}
 
       {!isLoading && !isError && !rangeValidationError && data && data.events.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {data.events.map((evt) => (
-              <EventCard key={evt.id} event={evt} />
+            {data.events.map((evt, index) => (
+              <EventCard key={evt.id} event={evt} priority={index < 3} />
             ))}
           </div>
 
-          {data.pagination.totalPages > 1 && (
-            <nav
-              aria-label="Event pagination"
-              className="flex items-center justify-between border-t border-[#E1E7E3] pt-4"
-            >
-              <p className="text-sm text-[#65716D] tabular-nums">
-                Page {data.pagination.page} of {data.pagination.totalPages}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={data.pagination.page <= 1}
-                  onClick={() => updateParam("page", String(data.pagination.page - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={data.pagination.page >= data.pagination.totalPages}
-                  onClick={() => updateParam("page", String(data.pagination.page + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            </nav>
-          )}
+          <Pagination
+            page={data.pagination.page}
+            totalPages={data.pagination.totalPages}
+            totalItems={data.pagination.totalItems}
+            onPageChange={(nextPage) => updateParam("page", String(nextPage))}
+            label="Event pagination"
+          />
         </>
       )}
     </div>

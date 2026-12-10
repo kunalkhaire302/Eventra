@@ -37,7 +37,7 @@ describe("EventCard", () => {
     expect(screen.getByText("KTPO Bengaluru")).toBeInTheDocument();
     expect(screen.getByText("₹1,500")).toBeInTheDocument();
     expect(screen.getByText("45 available")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Book tickets" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Book tickets" })).toHaveAttribute("href", "/events/evt-1");
   });
 
   it("disables booking button when sold out or started", () => {

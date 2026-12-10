@@ -4,9 +4,10 @@ import {
   type EventCategory,
   type EventRecord,
 } from "@eventra/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../../components/ui/Button.js";
-import { Input, Textarea } from "../../components/ui/Input.js";
+import { FieldWrapper, Input, Select, Textarea } from "../../components/ui/Input.js";
+import { EventCard } from "../events/EventCard.js";
 import { ApiClientError } from "../../lib/api.js";
 
 export interface EventFormSubmitPayload {
@@ -60,6 +61,16 @@ export function EventForm({
   const [imageUrl, setImageUrl] = useState(initialEvent?.imageUrl ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!dirty || submitting) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty, submitting]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,6 +96,7 @@ export function EventForm({
 
     setSubmitting(true);
     try {
+      setDirty(false);
       await onSubmit({
         eventCode: eventCode.trim().toUpperCase(),
         name: name.trim(),
@@ -107,207 +119,278 @@ export function EventForm({
     }
   };
 
+  const previewDate = new Date(`${eventDate}T${eventTime}:00`);
+  const previewPrice = Number(ticketPriceInr);
+  const previewSeats = Number(totalSeats);
+  const previewEvent: EventRecord = {
+    id: initialEvent?.id ?? "preview",
+    eventCode: eventCode.trim().toUpperCase() || "EVT-PREVIEW",
+    name: name.trim() || "Untitled Event Preview",
+    description: description.trim() || "Event description preview.",
+    venue: venue.trim() || "Venue location",
+    category,
+    startsAt: Number.isNaN(previewDate.getTime())
+      ? new Date(Date.now() + 7 * 86_400_000).toISOString()
+      : previewDate.toISOString(),
+    ticketPriceMinor: Number.isFinite(previewPrice) && previewPrice >= 0 ? Math.round(previewPrice * 100) : 0,
+    totalSeats: Number.isInteger(previewSeats) && previewSeats >= 1 ? previewSeats : 100,
+    availableSeats:
+      mode === "edit" && initialEvent
+        ? initialEvent.availableSeats
+        : Number.isInteger(previewSeats) && previewSeats >= 1
+          ? previewSeats
+          : 100,
+    imageUrl: imageUrl.trim() || null,
+    createdBy: "preview",
+    deletedAt: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      {errorMsg && (
-        <div
-          role="alert"
-          className="rounded-lg border border-[#FECACA] bg-[#FEE2E2]/60 px-4 py-3 text-sm text-[#991B1B]"
-        >
-          {errorMsg}
-        </div>
-      )}
+    <div className="grid gap-8 lg:grid-cols-12">
+      <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-8" noValidate>
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-4 py-3 text-sm font-medium text-[#991B1B]"
+          >
+            {errorMsg}
+          </div>
+        )}
 
-      <section className="rounded-xl border border-[#E1E7E3] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#14251F]">Basic information</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="evt-code" className="block text-sm font-medium text-[#14251F]">
-              Event code
-            </label>
-            <Input
+        {/* Section 1: Basic Event Information */}
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
+            1. Basic information
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <FieldWrapper
               id="evt-code"
+              label="Event code"
+              hint="Unique business identifier (normalized uppercase)."
               required
-              placeholder="e.g. BLR-DEV-2027"
-              value={eventCode}
-              onChange={(e) => setEventCode(e.target.value)}
-              className="mt-1.5 font-mono uppercase"
-            />
-            <p className="mt-1 text-xs text-[#65716D]">
-              Unique business identifier (normalized uppercase).
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="evt-category" className="block text-sm font-medium text-[#14251F]">
-              Category
-            </label>
-            <select
-              id="evt-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as EventCategory)}
-              className="mt-1.5 min-h-10 w-full rounded-lg border border-[#E1E7E3] bg-white px-3 text-sm text-[#14251F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22634D]"
             >
-              {EVENT_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat]}
-                </option>
-              ))}
-            </select>
-          </div>
+              <Input
+                id="evt-code"
+                required
+                placeholder="e.g. BLR-DEV-2027"
+                value={eventCode}
+                onChange={(e) => {
+                  setEventCode(e.target.value);
+                  setDirty(true);
+                }}
+                className="font-mono uppercase"
+              />
+            </FieldWrapper>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="evt-name" className="block text-sm font-medium text-[#14251F]">
-              Event name
-            </label>
-            <Input
-              id="evt-name"
-              required
-              placeholder="India Systems & Cloud Summit"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1.5"
-            />
+            <div className="sm:col-span-2">
+              <FieldWrapper id="evt-name" label="Event name" required>
+                <Input
+                  id="evt-name"
+                  required
+                  placeholder="India Systems & Cloud Summit"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setDirty(true);
+                  }}
+                />
+              </FieldWrapper>
+            </div>
           </div>
+        </section>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="evt-desc" className="block text-sm font-medium text-[#14251F]">
-              Description
-            </label>
-            <Textarea
-              id="evt-desc"
-              rows={4}
-              required
-              placeholder="Describe the schedule, speakers, or performance details..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="mt-1.5"
-            />
+        {/* Section 2: Category & Description */}
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
+            2. Category &amp; description
+          </h2>
+          <div className="mt-4 space-y-4">
+            <div className="max-w-xs">
+              <FieldWrapper id="evt-category" label="Category" required>
+                <Select
+                  id="evt-category"
+                  value={category}
+                  onChange={(e) => {
+                    setCategory(e.target.value as EventCategory);
+                    setDirty(true);
+                  }}
+                >
+                  {EVENT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {CATEGORY_LABELS[cat]}
+                    </option>
+                  ))}
+                </Select>
+              </FieldWrapper>
+            </div>
+
+            <FieldWrapper id="evt-desc" label="Description" required>
+              <Textarea
+                id="evt-desc"
+                rows={4}
+                required
+                placeholder="Describe the schedule, speakers, or performance details..."
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  setDirty(true);
+                }}
+              />
+            </FieldWrapper>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="rounded-xl border border-[#E1E7E3] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#14251F]">Schedule and venue</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="evt-date" className="block text-sm font-medium text-[#14251F]">
-              Event date
-            </label>
-            <Input
-              id="evt-date"
-              type="date"
-              required
-              value={eventDate}
-              onChange={(e) => setEventDate(e.target.value)}
-              className="mt-1.5"
-            />
+        {/* Section 3: Schedule & Venue */}
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
+            3. Schedule and venue
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <FieldWrapper id="evt-date" label="Event date" required>
+              <Input
+                id="evt-date"
+                type="date"
+                required
+                value={eventDate}
+                onChange={(e) => {
+                  setEventDate(e.target.value);
+                  setDirty(true);
+                }}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper id="evt-time" label="Start time" required>
+              <Input
+                id="evt-time"
+                type="time"
+                required
+                value={eventTime}
+                onChange={(e) => {
+                  setEventTime(e.target.value);
+                  setDirty(true);
+                }}
+              />
+            </FieldWrapper>
+
+            <div className="sm:col-span-2">
+              <FieldWrapper id="evt-venue" label="Venue" required>
+                <Input
+                  id="evt-venue"
+                  required
+                  placeholder="KTPO Convention Center, Whitefield, Bengaluru"
+                  value={venue}
+                  onChange={(e) => {
+                    setVenue(e.target.value);
+                    setDirty(true);
+                  }}
+                />
+              </FieldWrapper>
+            </div>
           </div>
+        </section>
 
-          <div>
-            <label htmlFor="evt-time" className="block text-sm font-medium text-[#14251F]">
-              Start time
-            </label>
-            <Input
-              id="evt-time"
-              type="time"
-              required
-              value={eventTime}
-              onChange={(e) => setEventTime(e.target.value)}
-              className="mt-1.5"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="evt-venue" className="block text-sm font-medium text-[#14251F]">
-              Venue
-            </label>
-            <Input
-              id="evt-venue"
-              required
-              placeholder="KTPO Convention Center, Whitefield, Bengaluru"
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-              className="mt-1.5"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-[#E1E7E3] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#14251F]">Ticket configuration</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="evt-price" className="block text-sm font-medium text-[#14251F]">
-              Ticket price (₹ INR)
-            </label>
-            <Input
+        {/* Section 4: Pricing & Capacity */}
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
+            4. Ticket configuration
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <FieldWrapper
               id="evt-price"
-              type="number"
-              min={0}
-              step="0.01"
+              label="Ticket price (₹ INR)"
+              hint={
+                mode === "edit"
+                  ? "Existing confirmed bookings retain their original booking price."
+                  : undefined
+              }
               required
-              value={ticketPriceInr}
-              onChange={(e) => setTicketPriceInr(e.target.value)}
-              className="mt-1.5 tabular-nums"
-            />
-            {mode === "edit" && (
-              <p className="mt-1 text-xs text-[#65716D]">
-                Existing confirmed bookings retain their original booking price.
-              </p>
-            )}
-          </div>
+            >
+              <Input
+                id="evt-price"
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={ticketPriceInr}
+                onChange={(e) => {
+                  setTicketPriceInr(e.target.value);
+                  setDirty(true);
+                }}
+                className="tabular-nums"
+              />
+            </FieldWrapper>
 
-          <div>
-            <label htmlFor="evt-seats" className="block text-sm font-medium text-[#14251F]">
-              Total seat capacity
-            </label>
-            <Input
+            <FieldWrapper
               id="evt-seats"
-              type="number"
-              min={1}
-              step={1}
-              disabled={mode === "edit"}
-              value={totalSeats}
-              onChange={(e) => setTotalSeats(e.target.value)}
-              className="mt-1.5 tabular-nums"
-            />
-            {mode === "edit" && initialEvent && (
-              <p className="mt-1 text-xs text-[#65716D]">
-                Available: {initialEvent.availableSeats}. Use &ldquo;Add seats&rdquo; on the events table to increase capacity.
-              </p>
-            )}
+              label="Total seat capacity"
+              hint={
+                mode === "edit" && initialEvent
+                  ? `Available: ${initialEvent.availableSeats}. Use "Add seats" on the events table to increase capacity.`
+                  : undefined
+              }
+            >
+              <Input
+                id="evt-seats"
+                type="number"
+                min={1}
+                step={1}
+                disabled={mode === "edit"}
+                value={totalSeats}
+                onChange={(e) => {
+                  setTotalSeats(e.target.value);
+                  setDirty(true);
+                }}
+                className="tabular-nums"
+              />
+            </FieldWrapper>
+          </div>
+        </section>
+
+        {/* Section 5: Event Artwork */}
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">5. Artwork</h2>
+          <div className="mt-4">
+            <FieldWrapper
+              id="evt-image"
+              label="Image URL (optional)"
+              hint="Leave blank to use Eventra's curated category artwork automatically."
+            >
+              <Input
+                id="evt-image"
+                placeholder="/images/events/conference.svg or https://..."
+                value={imageUrl}
+                onChange={(e) => {
+                  setImageUrl(e.target.value);
+                  setDirty(true);
+                }}
+              />
+            </FieldWrapper>
+          </div>
+        </section>
+
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button variant="outline" disabled={submitting} onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="midnight" isLoading={submitting}>
+            {mode === "create" ? "Create event" : "Save changes"}
+          </Button>
+        </div>
+      </form>
+
+      {/* Live Card Preview */}
+      <aside className="lg:col-span-4" aria-label="Live event card preview">
+        <div className="space-y-3 lg:sticky lg:top-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+            Live discovery preview
+          </p>
+          <div className="pointer-events-none" aria-hidden="true">
+            <EventCard event={previewEvent} priority previewOnly />
           </div>
         </div>
-      </section>
-
-      <section className="rounded-xl border border-[#E1E7E3] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#14251F]">Media</h2>
-        <div className="mt-4">
-          <label htmlFor="evt-image" className="block text-sm font-medium text-[#14251F]">
-            Image URL (optional)
-          </label>
-          <Input
-            id="evt-image"
-            placeholder="/images/events/conference.svg or https://..."
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            className="mt-1.5"
-          />
-          <p className="mt-1 text-xs text-[#65716D]">
-            Leave blank to use Eventra&rsquo;s curated category artwork automatically.
-          </p>
-        </div>
-      </section>
-
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" disabled={submitting} onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" isLoading={submitting}>
-          {mode === "create" ? "Create event" : "Save changes"}
-        </Button>
-      </div>
-    </form>
+      </aside>
+    </div>
   );
 }

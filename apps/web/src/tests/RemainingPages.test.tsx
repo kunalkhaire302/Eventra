@@ -141,7 +141,7 @@ describe("Admin Dashboard, Event Forms, Booking Details, Profile & NotFound", ()
     renderApp(<AdminDashboardPage />);
     expect(await screen.findByText("Operations overview")).toBeInTheDocument();
     expect(screen.getByText("180")).toBeInTheDocument();
-    expect(screen.getByText("Future Tech Summit")).toBeInTheDocument();
+    expect(screen.getAllByText("Future Tech Summit").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders AdminEventNewPage and AdminEventEditPage and submits updates", async () => {
@@ -175,7 +175,7 @@ describe("Admin Dashboard, Event Forms, Booking Details, Profile & NotFound", ()
       </Routes>,
       "/bookings/bk-10",
     );
-    expect(await screen.findByText("EVT-REC10")).toBeInTheDocument();
+    expect((await screen.findAllByText("EVT-REC10")).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("₹5,000")).toBeInTheDocument();
 
     renderApp(<ProfilePage />);

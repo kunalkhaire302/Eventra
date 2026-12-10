@@ -45,8 +45,14 @@ const queryClient = new QueryClient({
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[240px] items-center justify-center text-sm text-[#65716D]">
-      Loading view...
+    <div className="space-y-6" aria-busy="true" aria-label="Loading view">
+      <div className="h-9 w-64 animate-pulse rounded-lg bg-[var(--color-border)]/75" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-24 animate-pulse rounded-xl bg-[var(--color-border)]/65" />
+        ))}
+      </div>
+      <div className="h-64 animate-pulse rounded-xl bg-[var(--color-border)]/55" />
     </div>
   );
 }

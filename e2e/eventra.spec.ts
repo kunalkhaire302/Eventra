@@ -145,7 +145,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await expect(page.getByText("India Edge & Cloud Systems Summit")).toBeVisible();
     await page.setViewportSize({ width: 375, height: 812 });
     await snap(page, "15-mobile-discovery.png");
-    for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       expect(overflow, `Unexpected horizontal overflow at ${width}px`).toBe(false);
@@ -176,6 +176,8 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
 
     await page.getByRole("link", { name: "Manage events" }).click();
     await expect(page).toHaveURL(/\/admin\/events/);
+    await expect(page.getByRole("heading", { name: "Event management" })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
     await snap(page, "11-admin-events-table.png");
 
     // Create event

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Button } from "../../components/ui/Button.js";
+import { useNavigate, useParams } from "react-router-dom";
+import { ErrorState } from "../../components/ui/Feedback.js";
+import { PageHeader } from "../../components/ui/Navigation.js";
 import { Skeleton } from "../../components/ui/Skeleton.js";
 import { useToast } from "../../components/ui/Toast.js";
 import { EventForm, type EventFormSubmitPayload } from "../../features/admin/EventForm.js";
@@ -14,7 +14,7 @@ export function AdminEventEditPage() {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
 
-  const { data: event, isLoading, isError, error } = useQuery({
+  const { data: event, isLoading, isError, error, refetch } = useQuery({
     queryKey: queryKeys.events.detail(id),
     queryFn: ({ signal }) => eventsService.getById(id, signal),
     enabled: Boolean(id),
@@ -51,36 +51,26 @@ export function AdminEventEditPage() {
 
   if (isError || !event) {
     return (
-      <div className="rounded-xl border border-[#E1E7E3] bg-white p-8 text-center">
-        <h1 className="font-display text-xl font-bold text-[#14251F]">Event not found</h1>
-        <p className="mt-1 text-sm text-[#65716D]">
-          {error instanceof Error ? error.message : "Could not load event details."}
-        </p>
-        <Link to="/admin/events" className="mt-4 inline-block">
-          <Button>Back to events</Button>
-        </Link>
-      </div>
+      <ErrorState
+        title="Event not found"
+        message={error instanceof Error ? error.message : "Could not load event details."}
+        onRetry={() => refetch()}
+      />
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <Link
-        to="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22634D] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to events
-      </Link>
-
-      <div>
-        <h1 className="font-display text-3xl font-extrabold text-[#14251F]">
-          Edit event: {event.eventCode}
-        </h1>
-        <p className="mt-1 text-sm text-[#65716D]">
-          Update event details while preserving historical booking prices and confirmed reservations.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Event Publishing"
+        title={`Edit event: ${event.eventCode}`}
+        description="Update event details while preserving historical booking prices and confirmed reservations."
+        breadcrumbs={[
+          { label: "Admin", to: "/admin" },
+          { label: "Manage events", to: "/admin/events" },
+          { label: event.eventCode },
+        ]}
+      />
 
       <EventForm
         mode="edit"

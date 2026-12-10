@@ -1,23 +1,75 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F7F7F2;
-  --surface: #FFFFFF;
-  --primary: #22634D;
-  --primary-hover: #194D3B;
-  --foreground: #14251F;
-  --muted-foreground: #65716D;
-  --border: #E1E7E3;
-  --success: #15803D;
-  --warning: #B45309;
-  --danger: #B91C1C;
+  /* Midnight Botanical — Brand & Surface Palette */
+  --color-midnight-pine: #102B25;
+  --color-primary: #22634D;
+  --color-primary-hover: #194D3B;
+  --color-accent-lime: #D9F36A;
+  --color-bg: #F7F7F2;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F2F5F2;
+  --color-sage-soft: #DDE9E2;
+  --color-border: #E1E7E3;
+  --color-border-strong: #C6D3CC;
+
+  /* Typography & Ink (verified WCAG AA >= 4.5:1) */
+  --color-fg: #14251F;
+  --color-fg-muted: #56635E;
+  --color-success: #15803D;
+  --color-success-bg: #DCFCE7;
+  --color-success-border: #BBF7D0;
+  --color-warning: #B45309;
+  --color-warning-bg: #FEF3C7;
+  --color-warning-border: #FDE68A;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+  --color-danger-border: #FECACA;
+
+  /* Backward-compatible semantic aliases */
+  --background: var(--color-bg);
+  --surface: var(--color-surface);
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --foreground: var(--color-fg);
+  --muted-foreground: var(--color-fg-muted);
+  --border: var(--color-border);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --danger: var(--color-danger);
+
+  /* Radii, Elevation & Motion */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-xs: 0 1px 2px 0 rgb(16 43 37 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(16 43 37 / 0.06), 0 1px 2px -1px rgb(16 43 37 / 0.04);
+  --shadow-md: 0 10px 24px -6px rgb(16 43 37 / 0.09), 0 4px 8px -4px rgb(16 43 37 / 0.05);
+  --shadow-dialog: 0 24px 48px -12px rgb(16 43 37 / 0.22);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index layers */
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-overlay: 50;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -30,11 +82,59 @@
   }
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 60;
+  border-radius: var(--radius-md);
+  background-color: var(--color-midnight-pine);
+  color: #ffffff;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  outline: 2px solid var(--color-accent-lime);
+  outline-offset: 2px;
+}
+
+.ticket-perforation {
+  background-image: radial-gradient(circle at 0 50%, var(--color-bg) 8px, transparent 8.5px),
+    radial-gradient(circle at 100% 50%, var(--color-bg) 8px, transparent 8.5px);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #14251f !important;
+  }
+
+  .print-ticket {
+    box-shadow: none !important;
+    border: 1.5px solid #14251f !important;
+    break-inside: avoid;
   }
 }

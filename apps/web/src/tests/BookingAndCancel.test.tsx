@@ -81,7 +81,7 @@ describe("EventDetailsPage & CancelBookingDialog", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText("Evening Acoustic Jazz")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Evening Acoustic Jazz" })).toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Increase ticket quantity" }));

@@ -60,23 +60,23 @@ export function AddSeatsDialog({
       description={`${event.eventCode} — ${event.name}`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E1E7E3] bg-[#F7F7F2] p-4 text-sm">
+        <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm">
           <div>
-            <p className="text-xs text-[#65716D]">Current total capacity</p>
-            <p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums">
+            <p className="text-xs text-[var(--color-fg-muted)]">Current total capacity</p>
+            <p className="mt-0.5 font-display text-lg font-bold text-[var(--color-fg)] tabular-nums">
               {event.totalSeats}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[#65716D]">Current available seats</p>
-            <p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums">
+            <p className="text-xs text-[var(--color-fg-muted)]">Current available seats</p>
+            <p className="mt-0.5 font-display text-lg font-bold text-[var(--color-fg)] tabular-nums">
               {event.availableSeats}
             </p>
           </div>
         </div>
 
         <div>
-          <label htmlFor="add-seats-input" className="block text-sm font-medium text-[#14251F]">
+          <label htmlFor="add-seats-input" className="block text-sm font-medium text-[var(--color-fg)]">
             Seats to add
           </label>
           <Input
@@ -85,6 +85,7 @@ export function AddSeatsDialog({
             min={1}
             step={1}
             value={seatsInput}
+            hasError={Boolean(errorMsg)}
             onChange={(e) => {
               setSeatsInput(e.target.value);
               setErrorMsg(null);
@@ -93,16 +94,16 @@ export function AddSeatsDialog({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#C5DDD3] bg-[#E9F2EE] p-4 text-sm">
+        <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#B7CEC2] bg-[var(--color-sage-soft)]/70 p-4 text-sm">
           <div>
-            <p className="text-xs text-[#194D3B]">Expected total capacity</p>
-            <p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums">
+            <p className="text-xs font-medium text-[var(--color-primary-hover)]">Expected total capacity</p>
+            <p className="mt-0.5 font-display text-lg font-extrabold text-[var(--color-midnight-pine)] tabular-nums">
               {expectedTotal}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[#194D3B]">Expected available seats</p>
-            <p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums">
+            <p className="text-xs font-medium text-[var(--color-primary-hover)]">Expected available seats</p>
+            <p className="mt-0.5 font-display text-lg font-extrabold text-[var(--color-midnight-pine)] tabular-nums">
               {expectedAvailable}
             </p>
           </div>
@@ -111,7 +112,7 @@ export function AddSeatsDialog({
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-lg border border-[#FECACA] bg-[#FEE2E2]/60 px-3 py-2 text-sm text-[#991B1B]"
+            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3 py-2 text-sm font-medium text-[#991B1B]"
           >
             {errorMsg}
           </div>
@@ -125,7 +126,7 @@ export function AddSeatsDialog({
           >
             Cancel
           </Button>
-          <Button type="submit" isLoading={submitting}>
+          <Button type="submit" variant="midnight" isLoading={submitting}>
             Add seats
           </Button>
         </div>

@@ -6,11 +6,13 @@ import {
   type BookingRecord,
 } from "@eventra/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, Minus, Plus, Ticket } from "lucide-react";
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Calendar, CheckCircle2, Info, MapPin, Minus, Plus, ShieldCheck, Ticket } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../components/ui/Badge.js";
-import { Button } from "../components/ui/Button.js";
+import { Button, LinkButton } from "../components/ui/Button.js";
+import { ErrorState, ProgressBar } from "../components/ui/Feedback.js";
+import { Breadcrumbs } from "../components/ui/Navigation.js";
 import { Skeleton } from "../components/ui/Skeleton.js";
 import { ApiClientError } from "../lib/api.js";
 import { getCategoryFallbackImage, resolveEventImage } from "../lib/eventImages.js";
@@ -30,11 +32,20 @@ export function EventDetailsPage() {
     isLoading,
     isError,
     error,
+    refetch,
   } = useQuery({
     queryKey: queryKeys.events.detail(id),
     queryFn: ({ signal }) => eventsService.getById(id, signal),
     enabled: Boolean(id),
   });
+
+  const fallbackImg = event ? getCategoryFallbackImage(event.category) : "/images/events/other.svg";
+  const resolvedImg = event ? resolveEventImage(event.imageUrl, event.category) : fallbackImg;
+  const [imgSrc, setImgSrc] = useState(resolvedImg);
+
+  useEffect(() => {
+    setImgSrc(resolvedImg);
+  }, [resolvedImg]);
 
   const bookMutation = useMutation({
     mutationFn: (qty: number) => bookingsService.book(id, qty),
@@ -53,7 +64,6 @@ export function EventDetailsPage() {
           ? err.message
           : "Unable to complete your booking. Please try again.";
       setBookingError(msg);
-      // Always refresh inventory from server on conflict
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
     },
@@ -62,15 +72,15 @@ export function EventDetailsPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-5 w-48" />
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <Skeleton className="aspect-video w-full rounded-xl" />
+            <Skeleton className="aspect-video w-full rounded-2xl" />
             <Skeleton className="h-9 w-2/3" />
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-28 w-full rounded-xl" />
           </div>
           <div className="lg:col-span-5">
-            <Skeleton className="h-80 w-full rounded-xl" />
+            <Skeleton className="h-96 w-full rounded-2xl" />
           </div>
         </div>
       </div>
@@ -79,15 +89,11 @@ export function EventDetailsPage() {
 
   if (isError || !event) {
     return (
-      <div className="rounded-xl border border-[#E1E7E3] bg-white p-10 text-center">
-        <h1 className="font-display text-2xl font-bold text-[#14251F]">Event unavailable</h1>
-        <p className="mt-2 text-sm text-[#65716D]">
-          {error instanceof Error ? error.message : "This event could not be found."}
-        </p>
-        <Link to="/events" className="mt-5 inline-block">
-          <Button>Browse upcoming events</Button>
-        </Link>
-      </div>
+      <ErrorState
+        title="Event unavailable"
+        message={error instanceof Error ? error.message : "This event could not be found."}
+        onRetry={() => refetch()}
+      />
     );
   }
 
@@ -100,7 +106,7 @@ export function EventDetailsPage() {
   const maxSelectable = Math.max(1, event.availableSeats);
   const effectiveTickets = Math.min(Math.max(1, tickets), maxSelectable);
   const totalMinor = event.ticketPriceMinor * effectiveTickets;
-  const fallbackImg = getCategoryFallbackImage(event.category);
+  const reservedCount = Math.max(0, event.totalSeats - event.availableSeats);
 
   const handleQtyChange = (nextQty: number) => {
     if (!Number.isFinite(nextQty)) return;
@@ -110,29 +116,29 @@ export function EventDetailsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <Link
-        to="/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22634D] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to events
-      </Link>
+    <div className="space-y-6 pb-8">
+      <Breadcrumbs
+        items={[
+          { label: "Explore events", to: "/events" },
+          { label: CATEGORY_LABELS[event.category], to: `/events?category=${event.category}` },
+          { label: event.name },
+        ]}
+      />
 
       <div className="grid gap-8 lg:grid-cols-12">
         <article className="space-y-6 lg:col-span-7">
-          <div className="overflow-hidden rounded-xl border border-[#E1E7E3] bg-[#14251F]">
+          <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-midnight-pine)] shadow-[var(--shadow-sm)]">
             <img
-              src={resolveEventImage(event.imageUrl, event.category)}
-              onError={(e) => {
-                e.currentTarget.src = fallbackImg;
-              }}
+              src={imgSrc}
+              onError={() => setImgSrc(fallbackImg)}
               alt={event.name}
+              width={1600}
+              height={900}
               className="aspect-video w-full object-cover"
             />
           </div>
 
-          <div>
+          <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="primary">{CATEGORY_LABELS[event.category]}</Badge>
               <Badge tone="neutral">{event.eventCode}</Badge>
@@ -142,66 +148,72 @@ export function EventDetailsPage() {
               />
             </div>
 
-            <h1 className="mt-3 font-display text-3xl font-extrabold text-[#14251F] sm:text-4xl">
+            <h1 className="font-display text-3xl font-extrabold text-[var(--color-fg)] sm:text-4xl">
               {event.name}
             </h1>
 
-            <dl className="mt-5 grid gap-3 rounded-xl border border-[#E1E7E3] bg-white p-4 sm:grid-cols-2">
+            <dl className="grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)] sm:grid-cols-2">
               <div className="flex items-start gap-3">
-                <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-[#22634D]" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-sage-soft)] text-[var(--color-midnight-pine)]">
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <dt className="text-xs font-medium text-[#65716D]">Date &amp; Time</dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[#14251F]">
+                  <dt className="text-xs font-medium text-[var(--color-fg-muted)]">Date &amp; Time</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[var(--color-fg)]">
                     {formatEventDateTime(event.startsAt)}
                   </dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#22634D]" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-sage-soft)] text-[var(--color-midnight-pine)]">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <dt className="text-xs font-medium text-[#65716D]">Venue</dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[#14251F]">{event.venue}</dd>
+                  <dt className="text-xs font-medium text-[var(--color-fg-muted)]">Venue</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[var(--color-fg)]">{event.venue}</dd>
                 </div>
               </div>
             </dl>
           </div>
 
-          <section className="rounded-xl border border-[#E1E7E3] bg-white p-6">
-            <h2 className="font-display text-lg font-bold text-[#14251F]">About this event</h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#14251F]/90 sm:text-base">
+          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
+            <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">About this event</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--color-fg)]/90 sm:text-base">
               {event.description}
             </p>
           </section>
         </article>
 
         <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-xl border border-[#E1E7E3] bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-sm)] lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
             {confirmedBooking && (
               <div
                 role="status"
-                className="mb-6 rounded-xl border border-[#BBF7D0] bg-[#DCFCE7]/60 p-4"
+                className="mb-6 overflow-hidden rounded-xl border border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] p-4 text-white"
               >
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-lime)] text-[var(--color-midnight-pine)]">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-display text-base font-bold text-[#14532D]">
+                    <h2 className="font-display text-base font-bold text-white">
                       Booking confirmed
                     </h2>
-                    <p className="mt-1 text-xs text-[#14532D]">
-                      Reference:{" "}
-                      <span className="font-mono font-bold tabular-nums">
+                    <p className="mt-1 text-xs text-white/85">
+                      Pass Reference:{" "}
+                      <span className="font-mono font-bold text-[var(--color-accent-lime)] tabular-nums">
                         {confirmedBooking.bookingReference}
                       </span>
                     </p>
-                    <p className="mt-1 text-xs text-[#14532D]">
+                    <p className="mt-1 text-xs text-white/85 tabular-nums">
                       {confirmedBooking.tickets} ticket
                       {confirmedBooking.tickets === 1 ? "" : "s"} reserved • Total{" "}
                       {formatInrFromMinor(confirmedBooking.totalPriceMinor)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Link to="/bookings">
-                        <Button size="sm">View My Bookings</Button>
-                      </Link>
+                      <LinkButton to="/bookings" size="sm" variant="lime">
+                        View My Bookings
+                      </LinkButton>
                       <Button
                         size="sm"
                         variant="outline"
@@ -215,27 +227,36 @@ export function EventDetailsPage() {
               </div>
             )}
 
-            <div className="flex items-baseline justify-between border-b border-[#E1E7E3] pb-4">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-[#65716D]">
-                  Ticket price
-                </p>
-                <p className="mt-1 font-display text-2xl font-extrabold text-[#14251F] tabular-nums">
-                  {event.ticketPriceMinor === 0 ? "Free" : formatInrFromMinor(event.ticketPriceMinor)}
-                </p>
+            <div className="space-y-3 border-b border-[var(--color-border)] pb-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                    Ticket price
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums">
+                    {event.ticketPriceMinor === 0 ? "Free" : formatInrFromMinor(event.ticketPriceMinor)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-[var(--color-fg-muted)]">Remaining inventory</p>
+                  <p className="mt-1 text-sm font-semibold text-[var(--color-fg)] tabular-nums">
+                    {event.availableSeats} / {event.totalSeats} seats
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-[#65716D]">Remaining inventory</p>
-                <p className="mt-1 text-sm font-semibold text-[#14251F] tabular-nums">
-                  {event.availableSeats} / {event.totalSeats} seats
-                </p>
-              </div>
+
+              <ProgressBar
+                value={reservedCount}
+                max={event.totalSeats}
+                label="Seats reserved capacity"
+                tone={availabilityState === "LIMITED" ? "warning" : availabilityState === "SOLD_OUT" ? "danger" : "primary"}
+              />
             </div>
 
             {bookingError && (
               <div
                 role="alert"
-                className="mt-4 rounded-lg border border-[#FECACA] bg-[#FEE2E2]/60 px-3.5 py-2.5 text-sm text-[#991B1B]"
+                className="mt-4 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[#991B1B]"
               >
                 {bookingError}
               </div>
@@ -244,7 +265,7 @@ export function EventDetailsPage() {
             <div className="mt-5">
               <label
                 htmlFor="ticket-qty-input"
-                className="block text-sm font-medium text-[#14251F]"
+                className="block text-sm font-semibold text-[var(--color-fg)]"
               >
                 Number of tickets
               </label>
@@ -267,7 +288,7 @@ export function EventDetailsPage() {
                   disabled={!canBook || bookMutation.isPending}
                   value={effectiveTickets}
                   onChange={(e) => handleQtyChange(Number(e.target.value))}
-                  className="h-10 w-20 rounded-lg border border-[#E1E7E3] bg-white text-center text-base font-semibold text-[#14251F] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22634D] disabled:bg-[#F7F7F2]"
+                  className="h-10 w-20 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-center text-base font-bold text-[var(--color-fg)] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:bg-[var(--color-bg)]"
                 />
                 <Button
                   variant="outline"
@@ -281,29 +302,33 @@ export function EventDetailsPage() {
               </div>
             </div>
 
-            <dl className="mt-6 space-y-2.5 border-t border-[#E1E7E3] pt-4 text-sm">
-              <div className="flex justify-between text-[#65716D]">
+            <dl className="mt-6 space-y-2.5 border-t border-[var(--color-border)] pt-4 text-sm">
+              <div className="flex justify-between text-[var(--color-fg-muted)]">
                 <dt>Ticket price</dt>
-                <dd className="tabular-nums text-[#14251F]">
+                <dd className="tabular-nums text-[var(--color-fg)]">
                   {formatInrFromMinor(event.ticketPriceMinor)}
                 </dd>
               </div>
-              <div className="flex justify-between text-[#65716D]">
+              <div className="flex justify-between text-[var(--color-fg-muted)]">
                 <dt>Quantity</dt>
-                <dd className="tabular-nums text-[#14251F]">{effectiveTickets}</dd>
+                <dd className="tabular-nums text-[var(--color-fg)]">{effectiveTickets}</dd>
               </div>
-              <div className="flex justify-between border-t border-[#E1E7E3] pt-2.5 text-base font-bold text-[#14251F]">
+              <div className="flex justify-between border-t border-[var(--color-border)] pt-2.5 text-base font-bold text-[var(--color-fg)]">
                 <dt>Total</dt>
                 <dd className="tabular-nums">{formatInrFromMinor(totalMinor)}</dd>
               </div>
             </dl>
 
-            <p className="mt-4 rounded-lg bg-[#F7F7F2] px-3 py-2 text-xs text-[#65716D]">
-              Assessment mode: No online payment is collected. Confirming immediately reserves your tickets in our database.
-            </p>
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-[var(--color-bg)] px-3.5 py-2.5 text-xs text-[var(--color-fg-muted)]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+              <span>
+                Assessment mode: No online payment is collected. Confirming locks seats and preserves this unit price in our database.
+              </span>
+            </div>
 
             <Button
               size="lg"
+              variant="midnight"
               disabled={!canBook || bookMutation.isPending}
               isLoading={bookMutation.isPending}
               onClick={() => bookMutation.mutate(effectiveTickets)}
@@ -316,6 +341,11 @@ export function EventDetailsPage() {
                   ? "Sold out"
                   : "Confirm booking"}
             </Button>
+
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-fg-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+              Self-service cancellation available until event start.
+            </p>
           </div>
         </aside>
       </div>
