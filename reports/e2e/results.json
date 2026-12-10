@@ -57,7 +57,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 60000,
         "use": {
-          "baseURL": "https://eventra-staging.kunalkhaire302.workers.dev",
+          "baseURL": "http://127.0.0.1:8790",
           "channel": "chrome",
           "trace": "retain-on-failure",
           "screenshot": "only-on-failure"
@@ -110,7 +110,7 @@
         {
           "title": "Eventra End-to-End Customer, Admin & Security Flows",
           "file": "eventra.spec.ts",
-          "line": 41,
+          "line": 56,
           "column": 6,
           "specs": [
             {
@@ -129,12 +129,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10600,
+                      "duration": 7638,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:46:13.886Z",
+                      "startTime": "2026-12-10T20:50:54.387Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -144,7 +144,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-629731699470b3b20ae9",
               "file": "eventra.spec.ts",
-              "line": 42,
+              "line": 57,
               "column": 3
             },
             {
@@ -163,12 +163,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 19779,
+                      "duration": 6645,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:46:25.115Z",
+                      "startTime": "2026-12-10T20:51:02.617Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -178,7 +178,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-69418208b68e3df3935e",
               "file": "eventra.spec.ts",
-              "line": 159,
+              "line": 251,
               "column": 3
             },
             {
@@ -197,12 +197,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4656,
+                      "duration": 1997,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-10T17:46:44.918Z",
+                      "startTime": "2026-12-10T20:51:09.289Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -212,7 +212,7 @@
               ],
               "id": "5827eef1ec4b7b8f275a-52cec6ff8f4af561d7ab",
               "file": "eventra.spec.ts",
-              "line": 246,
+              "line": 340,
               "column": 3
             }
           ]
@@ -222,8 +222,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-10T17:46:12.957Z",
-    "duration": 37307.568,
+    "startTime": "2026-12-10T20:50:53.735Z",
+    "duration": 18070.732,
     "expected": 3,
     "skipped": 0,
     "unexpected": 0,

@@ -209,7 +209,8 @@
 <a name='L133'></a><a href='#L133'>133</a>
 <a name='L134'></a><a href='#L134'>134</a>
 <a name='L135'></a><a href='#L135'>135</a>
-<a name='L136'></a><a href='#L136'>136</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -265,6 +266,7 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -406,23 +408,23 @@ export function AddSeatsDialog({
       description={`${event.eventCode} — ${event.name}`}
     &gt;
       &lt;form onSubmit={handleSubmit} className="space-y-4"&gt;
-        &lt;div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E1E7E3] bg-[#F7F7F2] p-4 text-sm"&gt;
+        &lt;div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm"&gt;
           &lt;div&gt;
-            &lt;p className="text-xs text-[#65716D]"&gt;Current total capacity&lt;/p&gt;
-            &lt;p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums"&gt;
+            &lt;p className="text-xs text-[var(--color-fg-muted)]"&gt;Current total capacity&lt;/p&gt;
+            &lt;p className="mt-0.5 font-display text-lg font-bold text-[var(--color-fg)] tabular-nums"&gt;
               {event.totalSeats}
             &lt;/p&gt;
           &lt;/div&gt;
           &lt;div&gt;
-            &lt;p className="text-xs text-[#65716D]"&gt;Current available seats&lt;/p&gt;
-            &lt;p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums"&gt;
+            &lt;p className="text-xs text-[var(--color-fg-muted)]"&gt;Current available seats&lt;/p&gt;
+            &lt;p className="mt-0.5 font-display text-lg font-bold text-[var(--color-fg)] tabular-nums"&gt;
               {event.availableSeats}
             &lt;/p&gt;
           &lt;/div&gt;
         &lt;/div&gt;
 &nbsp;
         &lt;div&gt;
-          &lt;label htmlFor="add-seats-input" className="block text-sm font-medium text-[#14251F]"&gt;
+          &lt;label htmlFor="add-seats-input" className="block text-sm font-medium text-[var(--color-fg)]"&gt;
             Seats to add
           &lt;/label&gt;
           &lt;Input
@@ -431,6 +433,7 @@ export function AddSeatsDialog({
             min={1}
             step={1}
             value={seatsInput}
+            hasError={Boolean(errorMsg)}
             onChange={(e) =&gt; {
               setSeatsInput(e.target.value);
               setErrorMsg(null);
@@ -439,16 +442,16 @@ export function AddSeatsDialog({
           /&gt;
         &lt;/div&gt;
 &nbsp;
-        &lt;div className="grid grid-cols-2 gap-3 rounded-lg border border-[#C5DDD3] bg-[#E9F2EE] p-4 text-sm"&gt;
+        &lt;div className="grid grid-cols-2 gap-3 rounded-xl border border-[#B7CEC2] bg-[var(--color-sage-soft)]/70 p-4 text-sm"&gt;
           &lt;div&gt;
-            &lt;p className="text-xs text-[#194D3B]"&gt;Expected total capacity&lt;/p&gt;
-            &lt;p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums"&gt;
+            &lt;p className="text-xs font-medium text-[var(--color-primary-hover)]"&gt;Expected total capacity&lt;/p&gt;
+            &lt;p className="mt-0.5 font-display text-lg font-extrabold text-[var(--color-midnight-pine)] tabular-nums"&gt;
               {expectedTotal}
             &lt;/p&gt;
           &lt;/div&gt;
           &lt;div&gt;
-            &lt;p className="text-xs text-[#194D3B]"&gt;Expected available seats&lt;/p&gt;
-            &lt;p className="mt-0.5 font-display text-lg font-bold text-[#14251F] tabular-nums"&gt;
+            &lt;p className="text-xs font-medium text-[var(--color-primary-hover)]"&gt;Expected available seats&lt;/p&gt;
+            &lt;p className="mt-0.5 font-display text-lg font-extrabold text-[var(--color-midnight-pine)] tabular-nums"&gt;
               {expectedAvailable}
             &lt;/p&gt;
           &lt;/div&gt;
@@ -457,7 +460,7 @@ export function AddSeatsDialog({
         {errorMsg &amp;&amp; (
 <span class="branch-1 cbranch-no" title="branch not covered" >          &lt;div</span>
             role="alert"
-            className="rounded-lg border border-[#FECACA] bg-[#FEE2E2]/60 px-3 py-2 text-sm text-[#991B1B]"
+            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3 py-2 text-sm font-medium text-[#991B1B]"
           &gt;
             {errorMsg}
           &lt;/div&gt;
@@ -471,7 +474,7 @@ export function AddSeatsDialog({
           &gt;
             Cancel
           &lt;/Button&gt;
-          &lt;Button type="submit" isLoading={submitting}&gt;
+          &lt;Button type="submit" variant="midnight" isLoading={submitting}&gt;
             Add seats
           &lt;/Button&gt;
         &lt;/div&gt;
@@ -486,7 +489,7 @@ export function AddSeatsDialog({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T17:45:18.821Z
+                at 2026-12-10T20:50:00.992Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

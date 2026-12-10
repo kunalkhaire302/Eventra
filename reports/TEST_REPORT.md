@@ -1,9 +1,9 @@
 # Eventra — Automated Test & Verification Report
 
-- **Execution Date:** 2026-12-10
-- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Live Cloudflare Workers (`eventra-staging` & `eventra`) + Remote Cloudflare D1
-- **Live Staging URL:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `b1c9ad7d-83f5-448e-8a4c-65cd7ee55af9`)
-- **Live Production URL:** `https://eventra.kunalkhaire302.workers.dev` (Version `d289feb9-3b1b-4291-b4b6-6972dd25745d`)
+- **Execution Date:** 2026-12-11 (Eventra 2.0 Local UI/UX & Full-Stack Verification; Baseline 1.0 Remote Deployments Verified 2026-12-10)
+- **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Live Cloudflare Workers Baseline (`eventra-staging` & `eventra`) + Remote Cloudflare D1
+- **Live Staging URL (Baseline 1.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `b1c9ad7d-83f5-448e-8a4c-65cd7ee55af9`)
+- **Live Production URL (Baseline 1.0):** `https://eventra.kunalkhaire302.workers.dev` (Version `d289feb9-3b1b-4291-b4b6-6972dd25745d`)
 
 ---
 
@@ -12,13 +12,12 @@
 | Suite | Target | Executed | Passed | Failed | Skipped | Coverage / Notes |
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
-| **Frontend (React + RTL)** | `npm --workspace @eventra/web run test:coverage` | 18 | 18 | 0 | 0 | **80.36% Lines**, 79.54% Stmts, 75.62% Branches, 70.00% Functions (`reports/frontend/index.html`) |
-| **End-to-End Browser (Local Worker)** | `npm run test:e2e` | 3 | 3 | 0 | 0 | Customer, Admin, Security, 320px–1920px viewports (`26.8s`) |
-| **End-to-End Browser (Remote Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e` | 3 | 3 | 0 | 0 | Full Customer, Admin, Security, 320px–1920px viewports + live screenshot capture (`37.3s`) |
-| **Parallel HTTP Concurrency (Local Worker)** | `scripts/verify-staging-concurrency.mjs` (`127.0.0.1:8791`) | 7 scenarios | 7 | 0 | 0 | Verified against local `wrangler dev` + D1 |
-| **Parallel HTTP Concurrency (Remote Staging)** | `scripts/verify-staging-concurrency.mjs` (`eventra-staging`) | 7 scenarios | 7 | 0 | 0 | Verified over public HTTPS against remote Cloudflare D1 Primary (`APAC`) |
+| **Frontend (React + RTL — Eventra 2.0)** | `npm --workspace @eventra/web run test:coverage` | 25 | 25 | 0 | 0 | **80.05% Lines**, 79.56% Stmts, 79.44% Branches, 71.03% Functions (`reports/frontend/index.html`) |
+| **End-to-End Browser (Eventra 2.0 Local Worker)** | `CAPTURE_SCREENSHOTS='true' node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward filter URLs, Printable Ticket Pass, `/profile`, 9 viewports (`320px`–`1920px`), `LCP = 864ms`, `CLS = 0` (`18.1s`) |
+| **End-to-End Browser (Baseline 1.0 Remote Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev npm run test:e2e` | 3 | 3 | 0 | 0 | Baseline 1.0 verification across remote staging Workers + D1 (`37.3s`) |
+| **Parallel HTTP Concurrency (Local & Remote Staging)** | `scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified against both local `wrangler dev` and remote Cloudflare D1 Primary (`APAC`) |
 | **Non-Destructive Production Smoke & Security** | `https://eventra.kunalkhaire302.workers.dev` | 16 checks | 16 | 0 | 0 | Health, Ready, OpenAPI, SPA routing, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC 403, CSRF 403 |
-| **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 33 static assets (`527.88 KiB` gzip) |
+| **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 34 static assets (`527.88 KiB` Worker upload gzip) |
 
 ---
 
@@ -66,10 +65,10 @@ Command: `npm --workspace @eventra/api run test:coverage`
 
 Command: `npm --workspace @eventra/web run test:coverage`
 
-- **Test Files:** 8 passed (8 total)
-- **Tests:** 18 passed (18 total)
-- **Duration:** `18.01s`
-- **Coverage:** **80.36% Lines**, 79.54% Statements, 75.62% Branches, 70.00% Functions (`reports/frontend/index.html`)
+- **Test Files:** 10 passed (10 total)
+- **Tests:** 25 passed (25 total)
+- **Duration:** `17.5s`
+- **Coverage:** **80.05% Lines**, 79.56% Statements, 79.44% Branches, 71.03% Functions (`reports/frontend/index.html`)
 
 ### Test Files Executed
 - `src/tests/EventCard.test.tsx` (2 tests)
@@ -80,21 +79,23 @@ Command: `npm --workspace @eventra/web run test:coverage`
 - `src/tests/AdminAndNavigation.test.tsx` (3 tests)
 - `src/tests/RemainingPages.test.tsx` (3 tests)
 - `src/tests/AdditionalCoverage.test.tsx` (3 tests)
+- `src/tests/AuditRegressions.test.tsx` (2 tests — `UX-001`..`UX-005` accessibility, image sync, and Back/Forward URL search sync)
+- `src/tests/AccessibilityAndInteractions.test.tsx` (5 tests — printable `TicketPass`, `Pagination`, `PasswordInput` toggle, sold-out/error recovery)
 
 ---
 
 ## 4. End-to-End Browser Verification (`e2e/eventra.spec.ts`)
 
-Verified both against local `wrangler dev` (`3/3` in `26.8s`) and live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `37.3s`):
+Verified for **Eventra 2.0** against local `wrangler dev` (`3/3` in `18.1s`, `docs/screenshots/after/`); Baseline 1.0 verified on live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `37.3s`):
 
 - **Browser Engine:** Google Chrome (`channel: "chrome"`; configured to use Playwright Chromium automatically in Linux CI)
 - **Console / Page Errors:** `0` unexpected `console.error` or `pageerror` events
-- **Responsive Breakpoints Checked:** `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`, `1920px` (zero horizontal overflow)
-- **Accessibility & Asset Integrity Verified:** Escape-key dialog dismissal, ARIA alert/dialog roles, zero broken `<img>` assets (`naturalWidth > 0`)
+- **Responsive Breakpoints Checked:** `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px` (zero horizontal overflow)
+- **Accessibility, Performance & Asset Integrity Verified:** `"Skip to main content"` Tab focus (`#main-content`), Escape-key dialog dismissal, browser Back/Forward filter persistence, ARIA alert/dialog/tab roles, zero broken `<img>` assets (`naturalWidth > 0`), and Chromium `/events` metrics (`LCP = 864ms`, `FCP = 864ms`, `CLS = 0`).
 
 ### Verified Scenarios
-1. **Customer End-to-End Flow:** Registration -> event discovery -> logout/login -> category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> Escape-key dismissal & confirmation of cancellation dialog -> seat restoration & browser reload persistence -> 320px–1920px responsive check.
-2. **Administrator End-to-End Flow:** Admin login -> dashboard metrics & event management table -> create new event -> verify visibility in customer discovery -> edit event details -> atomic seat inventory addition -> duplicate event code rejection -> deletion block on event with confirmed bookings -> deletion of clean event.
+1. **Customer End-to-End Flow:** Registration -> event discovery & skip link -> Web Vitals check -> logout/login -> Back/Forward category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> Printable Digital Pass (`/bookings/:id`) -> Account Profile (`/profile`) -> Escape-key dismissal & confirmation of cancellation dialog -> seat restoration & browser reload persistence -> 320px–1920px responsive check.
+2. **Administrator End-to-End Flow:** Admin login -> dashboard metrics & real inventory bars -> event management table (`1280px` full column & action fit) -> create new event -> verify visibility in customer discovery -> edit event details -> atomic seat inventory addition -> duplicate event code rejection -> deletion block on event with confirmed bookings -> deletion of clean event.
 3. **Security End-to-End Flow:** Customer login -> direct navigation to `/admin` denied -> direct `POST /api/events` rejected (`403`) -> cross-user booking cancellation attempt rejected (`403`) without altering seat inventory.
 
 ---

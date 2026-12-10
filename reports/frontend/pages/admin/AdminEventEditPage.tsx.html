@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">85.71% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>18/20</span>
+                <span class='fraction'>18/21</span>
             </div>
         
             
@@ -48,16 +48,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">83.33% </span>
+                <span class="strong">71.42% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>5/6</span>
+                <span class='fraction'>5/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">85.71% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>18/20</span>
+                <span class='fraction'>18/21</span>
             </div>
         
             
@@ -159,17 +159,7 @@
 <a name='L83'></a><a href='#L83'>83</a>
 <a name='L84'></a><a href='#L84'>84</a>
 <a name='L85'></a><a href='#L85'>85</a>
-<a name='L86'></a><a href='#L86'>86</a>
-<a name='L87'></a><a href='#L87'>87</a>
-<a name='L88'></a><a href='#L88'>88</a>
-<a name='L89'></a><a href='#L89'>89</a>
-<a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a>
-<a name='L92'></a><a href='#L92'>92</a>
-<a name='L93'></a><a href='#L93'>93</a>
-<a name='L94'></a><a href='#L94'>94</a>
-<a name='L95'></a><a href='#L95'>95</a>
-<a name='L96'></a><a href='#L96'>96</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L86'></a><a href='#L86'>86</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -225,22 +215,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -265,9 +245,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Button } from "../../components/ui/Button.js";
+import { useNavigate, useParams } from "react-router-dom";
+import { ErrorState } from "../../components/ui/Feedback.js";
+import { PageHeader } from "../../components/ui/Navigation.js";
 import { Skeleton } from "../../components/ui/Skeleton.js";
 import { useToast } from "../../components/ui/Toast.js";
 import { EventForm, type EventFormSubmitPayload } from "../../features/admin/EventForm.js";
@@ -280,7 +260,7 @@ export function AdminEventEditPage() {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
 &nbsp;
-  const { data: event, isLoading, isError, error } = useQuery({
+  const { data: event, isLoading, isError, error, refetch } = useQuery({
     queryKey: queryKeys.events.detail(id),
     queryFn: ({ signal }) =&gt; eventsService.getById(id, signal),
     enabled: Boolean(id),
@@ -317,36 +297,26 @@ export function AdminEventEditPage() {
 &nbsp;
   <span class="missing-if-branch" title="if path not taken" >I</span>if (isError || !event) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
-      &lt;div className="rounded-xl border border-[#E1E7E3] bg-white p-8 text-center"&gt;
-        &lt;h1 className="font-display text-xl font-bold text-[#14251F]"&gt;Event not found&lt;/h1&gt;
-        &lt;p className="mt-1 text-sm text-[#65716D]"&gt;
-          {error instanceof Error ? error.message : "Could not load event details."}
-        &lt;/p&gt;
-        &lt;Link to="/admin/events" className="mt-4 inline-block"&gt;
-          &lt;Button&gt;Back to events&lt;/Button&gt;
-        &lt;/Link&gt;
-      &lt;/div&gt;
+      &lt;ErrorState
+        title="Event not found"
+        message={error instanceof Error ? error.message : "Could not load event details."}
+<span class="fstat-no" title="function not covered" >        onRetry={() =&gt; <span class="cstat-no" title="statement not covered" >r</span>efetch()}</span>
+      /&gt;
     );
   }
 &nbsp;
   return (
-    &lt;div className="mx-auto max-w-3xl space-y-6"&gt;
-      &lt;Link
-        to="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22634D] hover:underline"
-      &gt;
-        &lt;ArrowLeft className="h-4 w-4" aria-hidden="true" /&gt;
-        Back to events
-      &lt;/Link&gt;
-&nbsp;
-      &lt;div&gt;
-        &lt;h1 className="font-display text-3xl font-extrabold text-[#14251F]"&gt;
-          Edit event: {event.eventCode}
-        &lt;/h1&gt;
-        &lt;p className="mt-1 text-sm text-[#65716D]"&gt;
-          Update event details while preserving historical booking prices and confirmed reservations.
-        &lt;/p&gt;
-      &lt;/div&gt;
+    &lt;div className="space-y-6"&gt;
+      &lt;PageHeader
+        eyebrow="Event Publishing"
+        title={`Edit event: ${event.eventCode}`}
+        description="Update event details while preserving historical booking prices and confirmed reservations."
+        breadcrumbs={[
+          { label: "Admin", to: "/admin" },
+          { label: "Manage events", to: "/admin/events" },
+          { label: event.eventCode },
+        ]}
+      /&gt;
 &nbsp;
       &lt;EventForm
         mode="edit"
@@ -366,7 +336,7 @@ export function AdminEventEditPage() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T17:45:18.821Z
+                at 2026-12-10T20:50:00.992Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
