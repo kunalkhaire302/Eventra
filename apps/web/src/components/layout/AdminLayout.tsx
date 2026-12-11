@@ -1,4 +1,13 @@
-import { ArrowLeft, CalendarDays, LayoutDashboard, LogOut, Menu, PlusCircle, User, X } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PlusCircle,
+  User,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/AuthContext.js";
@@ -19,10 +28,10 @@ export function AdminLayout() {
   }, [sidebarOpen]);
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-lime)] ${
+    `flex min-h-10 items-center gap-3 border-l-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-champagne)] ${
       isActive
-        ? "bg-[var(--color-accent-lime)] text-[var(--color-midnight-pine)] font-semibold"
-        : "text-white/85 hover:bg-white/10 hover:text-white"
+        ? "border-[var(--color-champagne)] bg-[var(--color-plum)] text-[var(--color-champagne)] font-semibold"
+        : "border-transparent text-[var(--color-dark-muted)] hover:bg-[var(--color-plum)]/60 hover:text-[var(--color-dark-fg)]"
     }`;
 
   const handleLogout = async () => {
@@ -31,27 +40,27 @@ export function AdminLayout() {
   };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[var(--color-midnight-pine)] p-4 text-white">
-      <div className="space-y-7">
-        <div className="flex items-center justify-between px-1">
+    <div className="flex h-full flex-col justify-between bg-[var(--color-velvet)] p-5 text-[var(--color-dark-fg)]">
+      <div className="space-y-8">
+        <div className="flex items-center justify-between border-b border-[var(--color-dark-border)] pb-4">
           <Link to="/admin" onClick={() => setSidebarOpen(false)}>
-            <EventraLogo tone="light" showTagline />
+            <EventraLogo tone="light" showTagline studio />
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close admin sidebar"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-lime)] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-dark-muted)] hover:bg-[var(--color-plum)] hover:text-[var(--color-dark-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-champagne)] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div>
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/60">
+          <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-dark-muted)]">
             Operations
           </p>
-          <nav aria-label="Admin navigation" className="mt-2 space-y-1">
+          <nav aria-label="Admin navigation" className="mt-2.5 space-y-1">
             <NavLink to="/admin" end className={navClass} onClick={() => setSidebarOpen(false)}>
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
               Overview
@@ -77,30 +86,32 @@ export function AdminLayout() {
         </div>
       </div>
 
-      <div className="space-y-2 border-t border-white/15 pt-4">
-        <div className="rounded-lg bg-white/5 px-3 py-2">
-          <p className="truncate text-xs font-semibold text-white">{user?.name}</p>
-          <p className="truncate text-[11px] text-[var(--color-accent-lime)]">Administrator</p>
+      <div className="space-y-1.5 border-t border-[var(--color-dark-border)] pt-4">
+        <div className="mb-2 rounded-[var(--radius-md)] border border-[var(--color-dark-border)] bg-[var(--color-plum)]/65 px-3 py-2.5">
+          <p className="truncate text-xs font-semibold text-[var(--color-dark-fg)]">{user?.name}</p>
+          <p className="truncate text-[11px] uppercase tracking-wider text-[var(--color-champagne)]">
+            Studio Admin
+          </p>
         </div>
         <Link
           to="/profile"
           onClick={() => setSidebarOpen(false)}
-          className="flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+          className="flex min-h-10 items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium text-[var(--color-dark-muted)] transition-colors hover:bg-[var(--color-plum)]/60 hover:text-[var(--color-dark-fg)]"
         >
-          <User className="h-4 w-4 text-white/70" aria-hidden="true" />
-          Account profile
+          <User className="h-4 w-4" aria-hidden="true" />
+          Account
         </Link>
         <Link
           to="/events"
-          className="flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+          className="flex min-h-10 items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium text-[var(--color-dark-muted)] transition-colors hover:bg-[var(--color-plum)]/60 hover:text-[var(--color-dark-fg)]"
         >
-          <ArrowLeft className="h-4 w-4 text-white/70" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Customer portal
         </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#FCA5A5] transition-colors hover:bg-white/10"
+          className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium text-[#F5A7B3] transition-colors hover:bg-[var(--color-plum)]/60"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Sign out
@@ -115,14 +126,19 @@ export function AdminLayout() {
         Skip to main content
       </a>
 
-      <aside className="hidden w-64 shrink-0 border-r border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] lg:block">
+      <aside className="hidden w-60 shrink-0 border-r border-[var(--color-dark-border)] bg-[var(--color-velvet)] lg:block">
         <div className="sticky top-0 h-screen">{navContent}</div>
       </aside>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation drawer">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin navigation drawer"
+        >
           <div
-            className="fixed inset-0 bg-[var(--color-midnight-pine)]/60 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[var(--color-velvet)]/65 backdrop-blur-[2px]"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
@@ -131,15 +147,15 @@ export function AdminLayout() {
       )}
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 backdrop-blur-sm lg:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--color-dark-border)] bg-[var(--color-velvet)] px-4 text-[var(--color-dark-fg)] lg:hidden">
           <Link to="/admin">
-            <EventraLogo />
+            <EventraLogo tone="light" studio />
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open admin menu"
-            className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-dark-border)] bg-[var(--color-plum)]/60 hover:bg-[var(--color-plum)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-champagne)]"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -148,7 +164,7 @@ export function AdminLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 lg:px-8"
+          className="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-6 lg:px-8"
         >
           <Outlet />
         </main>

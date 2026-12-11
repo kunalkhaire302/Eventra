@@ -5,18 +5,20 @@ export function Card({
   className = "",
   children,
 }: {
-  variant?: "default" | "subtle" | "midnight";
+  variant?: "default" | "subtle" | "velvet" | "plum";
   className?: string;
   children: ReactNode;
 }) {
   const styles =
-    variant === "midnight"
-      ? "border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] text-white shadow-[var(--shadow-sm)]"
-      : variant === "subtle"
-        ? "border-[var(--color-border)] bg-[var(--color-bg)]"
-        : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]";
+    variant === "velvet"
+      ? "border-[var(--color-dark-border)] bg-[var(--color-velvet)] text-[var(--color-dark-fg)] shadow-[var(--shadow-sm)]"
+      : variant === "plum"
+        ? "border-[var(--color-dark-border)] bg-[var(--color-plum)] text-[var(--color-dark-fg)] shadow-[var(--shadow-sm)]"
+        : variant === "subtle"
+          ? "border-[var(--color-border)] bg-[var(--color-surface-subtle)]"
+          : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]";
 
-  return <div className={`rounded-xl border ${styles} ${className}`}>{children}</div>;
+  return <div className={`rounded-[var(--radius-lg)] border ${styles} ${className}`}>{children}</div>;
 }
 
 export function KpiCard({
@@ -34,26 +36,22 @@ export function KpiCard({
 }) {
   return (
     <div
-      className={`rounded-xl border p-5 transition-shadow duration-150 ${
+      className={`border-l-2 px-4 py-3 ${
         highlight
-          ? "border-[#B7CEC2] bg-[var(--color-sage-soft)]/50 shadow-[var(--shadow-xs)]"
-          : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]"
+          ? "border-[var(--color-warning)] bg-[var(--color-warning-bg)]/55"
+          : "border-[var(--color-border-strong)] bg-transparent"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
           {label}
         </p>
-        {icon && (
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-primary)]">
-            {icon}
-          </span>
-        )}
+        {icon && <span className="text-[var(--color-bordeaux)]">{icon}</span>}
       </div>
-      <p className="mt-2.5 font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums sm:text-3xl">
+      <p className="mt-1.5 font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums">
         {typeof value === "number" ? value.toLocaleString("en-IN") : value}
       </p>
-      {hint && <p className="mt-1 text-xs text-[var(--color-fg-muted)]">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs text-[var(--color-fg-muted)]">{hint}</p>}
     </div>
   );
 }

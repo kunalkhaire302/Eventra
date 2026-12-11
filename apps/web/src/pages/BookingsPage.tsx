@@ -57,11 +57,12 @@ export function BookingsPage() {
         : cancelledBookings;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <PageHeader
-        eyebrow="Digital Passes"
+        editorialTitle
+        eyebrow="The Vault · Personal Collection"
         title="My bookings"
-        description="Access confirmed event passes, preserved pricing snapshots, and self-service cancellations."
+        description="Your signature event passes, locked admission totals, and pre-event self-service cancellations."
         actions={
           <LinkButton to="/events" variant="outline">
             Browse more events
@@ -83,7 +84,7 @@ export function BookingsPage() {
       {isLoading && (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-44 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-44 w-full" />
           ))}
         </div>
       )}
@@ -102,20 +103,20 @@ export function BookingsPage() {
           title={`No ${activeTab} bookings`}
           description={
             activeTab === "upcoming"
-              ? "When you reserve tickets for an upcoming event, your digital passes will appear here."
-              : "No reservation records match this status."
+              ? "Reserve tickets from The Experience Edit to store your signature passes here."
+              : "No reservation records match this category."
           }
           action={
             activeTab === "upcoming" ? (
-              <LinkButton to="/events">Find an event</LinkButton>
+              <LinkButton to="/events">Explore experiences</LinkButton>
             ) : undefined
           }
         />
       )}
 
       {!isLoading && !isError && visibleList.length > 0 && (
-        <div className="space-y-4">
-          {visibleList.map((booking) => {
+        <div className="space-y-5">
+          {visibleList.map((booking, index) => {
             const canCancel =
               booking.status === "CONFIRMED" &&
               Boolean(booking.event) &&
@@ -126,6 +127,7 @@ export function BookingsPage() {
                 key={booking.id}
                 booking={booking}
                 variant="compact"
+                priority={index < 4}
                 canCancel={canCancel}
                 onRequestCancel={() => setSelectedToCancel(booking)}
               />

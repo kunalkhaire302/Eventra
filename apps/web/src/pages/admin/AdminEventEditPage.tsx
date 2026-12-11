@@ -46,7 +46,7 @@ export function AdminEventEditPage() {
   });
 
   if (isLoading) {
-    return <Skeleton className="h-96 w-full rounded-xl" />;
+    return <Skeleton className="h-96 w-full" />;
   }
 
   if (isError || !event) {
@@ -60,13 +60,13 @@ export function AdminEventEditPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Event Publishing"
+        eyebrow="Experience Builder · Edit"
         title={`Edit event: ${event.eventCode}`}
-        description="Update event details while preserving historical booking prices and confirmed reservations."
+        description="Update schedule, venue, or pricing while preserving confirmed bookings and historical unit prices."
         breadcrumbs={[
-          { label: "Admin", to: "/admin" },
+          { label: "Eventra Studio", to: "/admin" },
           { label: "Manage events", to: "/admin/events" },
           { label: event.eventCode },
         ]}

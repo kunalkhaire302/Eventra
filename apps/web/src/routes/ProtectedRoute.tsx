@@ -15,8 +15,8 @@ export function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F7F2]">
-        <div className="text-sm font-medium text-[#65716D]">Restoring session...</div>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]">
+        <div className="text-sm font-medium text-[var(--color-fg-muted)]">Restoring session...</div>
       </div>
     );
   }

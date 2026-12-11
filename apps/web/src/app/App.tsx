@@ -5,15 +5,30 @@ import { AdminLayout } from "../components/layout/AdminLayout.js";
 import { CustomerLayout } from "../components/layout/CustomerLayout.js";
 import { ToastProvider } from "../components/ui/Toast.js";
 import { AuthProvider } from "../features/auth/AuthContext.js";
-import { BookingDetailsPage } from "../pages/BookingDetailsPage.js";
-import { BookingsPage } from "../pages/BookingsPage.js";
-import { EventDetailsPage } from "../pages/EventDetailsPage.js";
 import { EventsPage } from "../pages/EventsPage.js";
-import { LoginPage } from "../pages/LoginPage.js";
-import { NotFoundPage } from "../pages/NotFoundPage.js";
-import { ProfilePage } from "../pages/ProfilePage.js";
-import { RegisterPage } from "../pages/RegisterPage.js";
 import { ProtectedRoute } from "../routes/ProtectedRoute.js";
+
+const LoginPage = lazy(() =>
+  import("../pages/LoginPage.js").then((m) => ({ default: m.LoginPage })),
+);
+const RegisterPage = lazy(() =>
+  import("../pages/RegisterPage.js").then((m) => ({ default: m.RegisterPage })),
+);
+const EventDetailsPage = lazy(() =>
+  import("../pages/EventDetailsPage.js").then((m) => ({ default: m.EventDetailsPage })),
+);
+const BookingsPage = lazy(() =>
+  import("../pages/BookingsPage.js").then((m) => ({ default: m.BookingsPage })),
+);
+const BookingDetailsPage = lazy(() =>
+  import("../pages/BookingDetailsPage.js").then((m) => ({ default: m.BookingDetailsPage })),
+);
+const ProfilePage = lazy(() =>
+  import("../pages/ProfilePage.js").then((m) => ({ default: m.ProfilePage })),
+);
+const NotFoundPage = lazy(() =>
+  import("../pages/NotFoundPage.js").then((m) => ({ default: m.NotFoundPage })),
+);
 
 const AdminDashboardPage = lazy(() =>
   import("../pages/admin/AdminDashboardPage.js").then((m) => ({
@@ -45,14 +60,14 @@ const queryClient = new QueryClient({
 
 function RouteFallback() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading view">
-      <div className="h-9 w-64 animate-pulse rounded-lg bg-[var(--color-border)]/75" />
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading view">
+      <div className="h-9 w-64 animate-pulse rounded-[var(--radius-md)] bg-[var(--color-border)]/75" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-24 animate-pulse rounded-xl bg-[var(--color-border)]/65" />
+          <div key={i} className="h-24 animate-pulse rounded-[var(--radius-md)] bg-[var(--color-border)]/65" />
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-xl bg-[var(--color-border)]/55" />
+      <div className="h-64 animate-pulse rounded-[var(--radius-md)] bg-[var(--color-border)]/55" />
     </div>
   );
 }
@@ -65,8 +80,22 @@ export function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Navigate to="/events" replace />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/login"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <LoginPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <RegisterPage />
+                  </Suspense>
+                }
+              />
 
               <Route
                 element={
@@ -76,10 +105,38 @@ export function App() {
                 }
               >
                 <Route path="/events" element={<EventsPage />} />
-                <Route path="/events/:id" element={<EventDetailsPage />} />
-                <Route path="/bookings" element={<BookingsPage />} />
-                <Route path="/bookings/:id" element={<BookingDetailsPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
+                <Route
+                  path="/events/:id"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <EventDetailsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/bookings"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <BookingsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/bookings/:id"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <BookingDetailsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ProfilePage />
+                    </Suspense>
+                  }
+                />
               </Route>
 
               <Route
@@ -124,7 +181,14 @@ export function App() {
                 />
               </Route>
 
-              <Route path="*" element={<NotFoundPage />} />
+              <Route
+                path="*"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <NotFoundPage />
+                  </Suspense>
+                }
+              />
             </Routes>
           </BrowserRouter>
         </AuthProvider>

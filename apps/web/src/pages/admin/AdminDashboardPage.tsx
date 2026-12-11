@@ -35,14 +35,10 @@ export function AdminDashboardPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-12 w-72" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-xl" />
-          ))}
-        </div>
+        <Skeleton className="h-24 w-full" />
         <div className="grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-72 rounded-xl lg:col-span-7" />
-          <Skeleton className="h-72 rounded-xl lg:col-span-5" />
+          <Skeleton className="h-72 lg:col-span-7" />
+          <Skeleton className="h-72 lg:col-span-5" />
         </div>
       </div>
     );
@@ -75,20 +71,23 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Operations Console"
+        eyebrow="Eventra Studio · Operations"
         title="Operations overview"
-        description="Live database metrics across active events, bookings, and remaining seat inventory."
-        breadcrumbs={[{ label: "Admin" }, { label: "Overview" }]}
+        description="Live database telemetry across scheduled experiences, confirmed reservations, and remaining seat capacity."
+        breadcrumbs={[{ label: "Eventra Studio" }, { label: "Overview" }]}
         actions={
-          <LinkButton to="/admin/events/new" variant="midnight">
+          <LinkButton to="/admin/events/new" variant="primary">
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
             Create event
           </LinkButton>
         }
       />
 
-      {/* KPI Summary Row */}
-      <section aria-label="Database metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Compact Hairline Operational Telemetry Strip */}
+      <section
+        aria-label="Database metrics"
+        className="grid gap-4 border-y border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)] sm:grid-cols-2 lg:grid-cols-5"
+      >
         <KpiCard
           label="Total events"
           value={data.metrics.totalEvents}
@@ -118,29 +117,35 @@ export function AdminDashboardPage() {
       </section>
 
       {/* Real Database-Derived Visualizations */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-8 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
+              <BarChart3 className="h-4 w-4 text-[var(--color-bordeaux)]" aria-hidden="true" />
+              <h2 className="font-display text-base font-bold uppercase tracking-wider text-[var(--color-fg)]">
                 Upcoming seat utilization
               </h2>
             </div>
-            <span className="text-xs text-[var(--color-fg-muted)]">Booked vs total capacity</span>
+            <span className="text-xs text-[var(--color-fg-muted)]">Booked vs capacity</span>
           </div>
 
-          <div className="mt-4 space-y-4">
+          <div className="mt-5 space-y-4">
             {upcomingEvents.slice(0, 6).map((evt) => {
               const booked = Math.max(0, evt.totalSeats - evt.availableSeats);
-              const state = getEventAvailabilityState(evt.availableSeats, evt.totalSeats, evt.startsAt);
+              const state = getEventAvailabilityState(
+                evt.availableSeats,
+                evt.totalSeats,
+                evt.startsAt,
+              );
               const pct = evt.totalSeats > 0 ? Math.round((booked / evt.totalSeats) * 100) : 0;
 
               return (
                 <div key={evt.id} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[var(--color-fg)]">
-                      <span className="mr-2 font-mono text-[var(--color-primary)]">{evt.eventCode}</span>
+                      <span className="mr-2 font-mono text-[var(--color-bordeaux)]">
+                        {evt.eventCode}
+                      </span>
                       {evt.name}
                     </span>
                     <span className="text-[var(--color-fg-muted)] tabular-nums">
@@ -151,7 +156,13 @@ export function AdminDashboardPage() {
                     value={booked}
                     max={evt.totalSeats}
                     label={`${evt.name} utilization: ${pct}%`}
-                    tone={state === "SOLD_OUT" ? "danger" : state === "LIMITED" ? "warning" : "primary"}
+                    tone={
+                      state === "SOLD_OUT"
+                        ? "danger"
+                        : state === "LIMITED"
+                          ? "warning"
+                          : "bordeaux"
+                    }
                   />
                 </div>
               );
@@ -164,50 +175,60 @@ export function AdminDashboardPage() {
           </div>
         </Card>
 
-        <Card className="p-6 lg:col-span-5">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
-            <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-              Category distribution
-            </h2>
-            <span className="text-xs text-[var(--color-fg-muted)] tabular-nums">
-              {data.events.length} active
-            </span>
-          </div>
+        <div className="space-y-6 lg:col-span-5">
+          <Card className="p-6">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+              <h2 className="font-display text-base font-bold uppercase tracking-wider text-[var(--color-fg)]">
+                Category distribution
+              </h2>
+              <span className="text-xs text-[var(--color-fg-muted)] tabular-nums">
+                {data.events.length} active
+              </span>
+            </div>
 
-          <div className="mt-4 space-y-3.5">
-            {categoryCounts.map((item) => (
-              <div key={item.category} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[var(--color-fg)]">{item.label}</span>
-                  <span className="font-semibold text-[var(--color-fg-muted)] tabular-nums">
-                    {item.count} event{item.count === 1 ? "" : "s"}
-                  </span>
+            <div className="mt-4 space-y-3.5">
+              {categoryCounts.map((item, idx) => (
+                <div key={item.category} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--color-fg)]">{item.label}</span>
+                    <span className="font-semibold text-[var(--color-fg-muted)] tabular-nums">
+                      {item.count} event{item.count === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={item.count}
+                    max={maxCatCount}
+                    label={`${item.label} event share`}
+                    tone={idx % 2 === 0 ? "velvet" : "mauve"}
+                  />
                 </div>
-                <ProgressBar
-                  value={item.count}
-                  max={maxCatCount}
-                  label={`${item.label} event share`}
-                  tone="midnight"
-                />
-              </div>
-            ))}
-            {categoryCounts.length === 0 && (
-              <p className="py-6 text-center text-sm text-[var(--color-fg-muted)]">
-                No categories populated yet.
-              </p>
-            )}
-          </div>
+              ))}
+              {categoryCounts.length === 0 && (
+                <p className="py-6 text-center text-sm text-[var(--color-fg-muted)]">
+                  No categories populated yet.
+                </p>
+              )}
+            </div>
+          </Card>
 
           {attentionEvents.length > 0 && (
-            <div className="mt-6 rounded-xl border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)]/50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#92400E]">
-                Inventory attention ({attentionEvents.length})
-              </p>
-              <ul className="mt-2 space-y-1.5 text-xs text-[#92400E]">
-                {attentionEvents.slice(0, 3).map((evt) => (
-                  <li key={evt.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{evt.name}</span>
-                    <span className="shrink-0 font-mono tabular-nums">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-warning-fg)]">
+                  Inventory attention ({attentionEvents.length})
+                </p>
+                <LinkButton to="/admin/events" variant="outline" size="sm">
+                  Review seats
+                </LinkButton>
+              </div>
+              <ul className="mt-3 space-y-2 text-xs text-[var(--color-warning-fg)]">
+                {attentionEvents.slice(0, 4).map((evt) => (
+                  <li
+                    key={evt.id}
+                    className="flex items-center justify-between gap-3 border-t border-[var(--color-warning-border)]/70 pt-2 first:border-t-0 first:pt-0"
+                  >
+                    <span className="truncate font-semibold">{evt.name}</span>
+                    <span className="shrink-0 font-mono font-bold tabular-nums">
                       {evt.availableSeats} left
                     </span>
                   </li>
@@ -215,14 +236,14 @@ export function AdminDashboardPage() {
               </ul>
             </div>
           )}
-        </Card>
+        </div>
       </div>
 
-      {/* Recent & Upcoming Events Compact List */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-            Recent &amp; upcoming events
+      {/* Chronological Operations Ledger */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border-strong)] pb-3">
+          <h2 className="font-display text-base font-bold uppercase tracking-wider text-[var(--color-fg)]">
+            Scheduled events ledger
           </h2>
           <LinkButton to="/admin/events" variant="ghost" size="sm">
             <span>Manage all</span>
@@ -230,26 +251,32 @@ export function AdminDashboardPage() {
           </LinkButton>
         </div>
 
-        <div className="mt-2 divide-y divide-[var(--color-border)]">
+        <div className="divide-y divide-[var(--color-border)] border-b border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5">
           {data.events.slice(0, 6).map((evt) => {
-            const state = getEventAvailabilityState(evt.availableSeats, evt.totalSeats, evt.startsAt);
+            const state = getEventAvailabilityState(
+              evt.availableSeats,
+              evt.totalSeats,
+              evt.startsAt,
+            );
             return (
-              <div key={evt.id} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
+              <div key={evt.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[var(--color-primary)]">
+                    <span className="font-mono text-xs font-semibold text-[var(--color-bordeaux)]">
                       {evt.eventCode}
                     </span>
                     <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                   </div>
-                  <p className="mt-1 font-semibold text-[var(--color-fg)]">{evt.name}</p>
+                  <p className="mt-1 font-display text-base font-bold text-[var(--color-fg)]">
+                    {evt.name}
+                  </p>
                   <p className="text-xs text-[var(--color-fg-muted)]">
-                    {formatEventDateTime(evt.startsAt)} • {evt.venue}
+                    {formatEventDateTime(evt.startsAt)} · {evt.venue}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-5">
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-[var(--color-fg)] tabular-nums">
+                    <p className="text-sm font-bold text-[var(--color-fg)] tabular-nums">
                       {formatInrFromMinor(evt.ticketPriceMinor)}
                     </p>
                     <p className="text-xs text-[var(--color-fg-muted)] tabular-nums">
@@ -269,7 +296,7 @@ export function AdminDashboardPage() {
             </p>
           )}
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

@@ -38,34 +38,43 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
+        className="fixed bottom-20 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 md:bottom-4"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="flex items-start gap-3 rounded-xl border border-[#E1E7E3] bg-white p-4 shadow-lg"
+            className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-md)]"
           >
             {toast.tone === "success" && (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]" aria-hidden="true" />
+              <CheckCircle2
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-success)]"
+                aria-hidden="true"
+              />
             )}
             {toast.tone === "error" && (
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" aria-hidden="true" />
+              <XCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-danger)]"
+                aria-hidden="true"
+              />
             )}
             {toast.tone === "info" && (
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#22634D]" aria-hidden="true" />
+              <Info
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-bordeaux)]"
+                aria-hidden="true"
+              />
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-[#14251F]">{toast.title}</p>
+              <p className="text-sm font-semibold text-[var(--color-fg)]">{toast.title}</p>
               {toast.description && (
-                <p className="mt-0.5 text-xs text-[#65716D]">{toast.description}</p>
+                <p className="mt-0.5 text-xs text-[var(--color-fg-muted)]">{toast.description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-1 text-[#65716D] hover:bg-[#F7F7F2] hover:text-[#14251F]"
+              className="rounded-[var(--radius-sm)] p-1 text-[var(--color-fg-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-fg)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -17,14 +17,14 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-12 text-center shadow-[var(--shadow-xs)] ${className}`}
+      className={`border-y border-[var(--color-border)] bg-[var(--color-surface)]/75 px-6 py-14 text-center ${className}`}
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-sage-soft)] text-[var(--color-midnight-pine)]">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-bordeaux)]">
         {icon}
       </div>
-      <h2 className="mt-4 font-display text-lg font-bold text-[var(--color-fg)]">{title}</h2>
+      <h2 className="mt-4 font-editorial text-2xl font-semibold text-[var(--color-fg)]">{title}</h2>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--color-fg-muted)]">{description}</p>
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
+      {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   );
 }
@@ -43,9 +43,9 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-6 py-10 text-center shadow-[var(--shadow-xs)] ${className}`}
+      className={`rounded-[var(--radius-lg)] border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-6 py-10 text-center shadow-[var(--shadow-xs)] ${className}`}
     >
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-danger-bg)] text-[var(--color-danger)]">
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]">
         <AlertTriangle className="h-5 w-5" aria-hidden="true" />
       </div>
       <h2 className="mt-3 font-display text-lg font-bold text-[var(--color-fg)]">{title}</h2>
@@ -64,12 +64,12 @@ export function ProgressBar({
   value,
   max,
   label,
-  tone = "primary",
+  tone = "bordeaux",
 }: {
   value: number;
   max: number;
   label: string;
-  tone?: "primary" | "warning" | "danger" | "midnight";
+  tone?: "bordeaux" | "mauve" | "champagne" | "warning" | "danger" | "velvet";
 }) {
   const safeMax = Math.max(1, max);
   const pct = Math.min(100, Math.max(0, Math.round((value / safeMax) * 100)));
@@ -78,9 +78,13 @@ export function ProgressBar({
       ? "bg-[var(--color-danger)]"
       : tone === "warning"
         ? "bg-[var(--color-warning)]"
-        : tone === "midnight"
-          ? "bg-[var(--color-midnight-pine)]"
-          : "bg-[var(--color-primary)]";
+        : tone === "velvet"
+          ? "bg-[var(--color-velvet)]"
+          : tone === "mauve"
+            ? "bg-[var(--color-mauve)]"
+            : tone === "champagne"
+              ? "bg-[var(--color-champagne)]"
+              : "bg-[var(--color-bordeaux)]";
 
   return (
     <div
@@ -89,11 +93,11 @@ export function ProgressBar({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]"
+      className="h-1.5 w-full overflow-hidden rounded-[var(--radius-xs)] bg-[var(--color-surface-subtle)]"
     >
       <div
         style={{ width: `${pct}%` }}
-        className={`h-full rounded-full transition-all duration-200 ${fillClass}`}
+        className={`h-full transition-all duration-200 ${fillClass}`}
       />
     </div>
   );
