@@ -4,6 +4,7 @@ This document mirrors the canonical test execution ledger at [`reports/TEST_REPO
 
 ## Latest Verified Suite Results (Eventra 3.0 — Velvet Noir)
 
+- **Production Deployment Verified:** `https://eventra.kunalkhaire302.workers.dev` (Version `c025c39b-a743-4957-aa2c-5ff3ff7d18e8`, `eventra-production-db`: `16 / 16` non-destructive API & security probes, `47 / 47` WebP HTTP `200`, `7` events, `invariant_violations = 0`)
 - **Staging Deployment Verified:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, `eventra-staging-db`)
 - **Static Checks & Build:** `npm run lint` (`0` errors, `0` warnings), `npm run typecheck` (`cf:types` + `tsc --noEmit` across `@eventra/shared`, `@eventra/api`, `@eventra/web` passed), `npm run build` (`index.js` `171.00 kB` / `48.68 kB` gzip, `react-vendor` `249.61 kB` / `79.34 kB` gzip).
 - **Backend (`@eventra/api` + Cloudflare `workerd` + D1):** **36 / 36 tests passed** across 9 test files (**96.06% Lines**, 95.66% Statements, 81.31% Branches, 100% Functions), including 4 parallel D1 concurrency scenarios.

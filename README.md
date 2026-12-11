@@ -29,7 +29,7 @@ Ticket booking platforms face critical correctness and security invariants under
 
 ---
 
-### Eventra 3.0 — *Velvet Noir* (`v3.0.0` Staging Verified)
+### Eventra 3.0 — *Velvet Noir* (`v3.0.0` Live on Staging & Production)
 
 - **Design Identity**: *Eventra — Beyond the Ticket* (Warm Ivory `#F6F1EA`, Velvet Black `#151218`, Deep Bordeaux `#512B40`, Champagne Gold `#D7B98E`, Smoked Plum `#35232E`) paired with `Bodoni Moda` editorial display, `Manrope` structural titles, and `Inter` functional UI (`tabular-nums`).
 - **Editorial Experience Marketplace**: Full-bleed dark editorial opening that auto-condenses to compact search once filters activate, single-row finder, asymmetric 7-category mosaic (`CuratedCollections`), and 3-tier `UpcomingExperiences` (`Featured Next` lead + Feature Pair + `Chronological Programme` ledger).
@@ -313,6 +313,7 @@ npm run build             # Build SPA + dry-run Worker bundle
 - **Playwright E2E (`e2e/eventra.spec.ts` — Live Cloudflare Staging `bc8881b0`)**: **3 / 3 passed** (`1.1m`) against `https://eventra-staging.kunalkhaire302.workers.dev`, verifying Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `47/47` HTTP `200` WebP assets (`2,858,154` bytes served), all `9` viewports (`320px`–`1920px`) with `0` horizontal overflow, `0` broken images, `0` console errors, `FCP = 1,740ms`, `LCP = 1,780ms`, and `CLS = 0.0001` (`reports/browser-metrics.json`).
 - **Live Staging Lighthouse & Performance (`bc8881b0`)**: Desktop `/events` scored **Performance `90`**, **Accessibility `100`**, **Best Practices `100`** (`FCP 0.7s`, `LCP 0.9s`, `TBT 10ms`, `CLS 0.001`); Mobile `/login` scored **Performance `88`**, **Accessibility `100`**, Best Practices `96` (`LCP 1.1s`, `CLS 0`); Mobile `/events` scored **Performance `73`** (on `benchmarkIndex 781.5` host), **Accessibility `100`**, **Best Practices `100`** (`TBT` cut 7x from `5,140ms` to `720ms`, `CLS 0.002`, Chrome INP `≤ 32ms`).
 - **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_violations = 0` across all `15` staging events.
+- **Production Smoke & Asset Integrity (`c025c39b`)**: Live Production (`https://eventra.kunalkhaire302.workers.dev`, Version `c025c39b-a743-4957-aa2c-5ff3ff7d18e8`) passed **16 / 16** non-destructive API & security probes, served **47 / 47** WebP assets (`2,858,154` bytes, HTTP `200`), and maintained **`invariant_violations = 0`** across all `7` production events in `eventra-production-db`.
 
 Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), and [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md).
 

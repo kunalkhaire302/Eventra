@@ -1,9 +1,9 @@
 # Eventra — Automated Test & Verification Report
 
-- **Execution Date:** 2026-12-11 (**Eventra 3.0 — Velvet Noir** Verified on Live Cloudflare Staging `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`)
+- **Execution Date:** 2026-12-11 (**Eventra 3.0 — Velvet Noir** Released & Verified on Live Cloudflare Staging + Production)
 - **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Headless Chrome Lighthouse CLI
-- **Live Staging URL (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`)
-- **Live Production URL (Pre-v3 Baseline):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
+- **Live Staging URL (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, rollback `7c4ece7e-bfd0-4aed-9527-4379152aa39f`)
+- **Live Production URL (Eventra 3.0):** `https://eventra.kunalkhaire302.workers.dev` (Version `c025c39b-a743-4957-aa2c-5ff3ff7d18e8`, rollback `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
 
 ---
 
@@ -16,7 +16,7 @@
 | **End-to-End Browser (Eventra 3.0 Live Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, URL-synced Search/Filters, Signature Ticket Pass, `/profile`, 16 screenshots (`docs/screenshots/v3/`), 9 viewports (`320px`–`1920px`), `LCP = 1780ms`, `CLS = 0.0001` (`1.1m`) |
 | **Live Staging WebP Assets & Lighthouse Audit** | `verify_staging_assets.mjs` & headless Chrome Lighthouse CLI | 47 assets + 3 presets | Passed | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); Desktop `/events` Perf **`90`**, A11y **`100`**, BP **`100`** (`LCP 0.9s`, `TBT 10ms`, `CLS 0.001`); Mobile `/login` Perf **`88`**, A11y **`100`**, BP `96` (`LCP 1.1s`, `CLS 0`); Mobile `/events` Perf `73` (on throttled host `benchmarkIndex 781.5`), A11y **`100`**, BP **`100`** (`LCP 2.8s`, `CLS 0.002`, `TBT` cut `5,140→720ms`; INP **`≤ 32ms`**) |
 | **Parallel HTTP Concurrency (Remote Staging v3)** | `BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified over live HTTPS against remote `eventra-staging-db` (`15` events, `invariant_violations = 0`) |
-| **Non-Destructive Production Smoke & Telemetry (v2 Baseline)** | `https://eventra.kunalkhaire302.workers.dev` (`9f32c498-0df4-49d9-ab1b-e1aeb9483780`) | 16 API + 47 WebP | 63 | 0 | 0 | Health, Ready, OpenAPI, SPA, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC/CSRF `403`, `47/47` WebP (`2,858,154` bytes), `event_count = 7`, `invariant_diff = 0`, `0` telemetry errors |
+| **Non-Destructive Production Smoke & Assets (Eventra 3.0)** | `https://eventra.kunalkhaire302.workers.dev` (`c025c39b-a743-4957-aa2c-5ff3ff7d18e8`) | 16 API + 47 WebP | 63 | 0 | 0 | Health, Ready, OpenAPI, SPA, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC/CSRF `403`, `47/47` WebP (`2,858,154` bytes), `event_count = 7`, `invariant_violations = 0` |
 | **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 83 static assets (`47` WebP files; `527.88 KiB` Worker upload gzip) |
 
 ---

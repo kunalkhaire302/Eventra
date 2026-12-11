@@ -1,9 +1,9 @@
 # Eventra 3.0 — UI/UX Quality Assurance, Accessibility & Performance Report
 
 **Verification Date:** 2026-12-11  
-**Workspace Target:** Eventra 3.0 (`feat/eventra-v3-velvet-noir` — `apps/web`, `apps/api`, `packages/shared`, `e2e`)  
+**Workspace Target:** Eventra 3.0 (`main` / `v3.0.0` — `apps/web`, `apps/api`, `packages/shared`, `e2e`)  
 **Verified Staging Deployment (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, `eventra-staging-db`)  
-**Production Baseline (Pre-v3 Release):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
+**Verified Production Deployment (Eventra 3.0):** `https://eventra.kunalkhaire302.workers.dev` (Version `c025c39b-a743-4957-aa2c-5ff3ff7d18e8`, `eventra-production-db`, non-destructive smoke `16/16` + `47/47` WebP `200` + `invariant_violations = 0`)
 
 ---
 
