@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">88.88% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>14/14</span>
+                <span class='fraction'>16/18</span>
             </div>
         
             
@@ -174,7 +174,11 @@
 <a name='L98'></a><a href='#L98'>98</a>
 <a name='L99'></a><a href='#L99'>99</a>
 <a name='L100'></a><a href='#L100'>100</a>
-<a name='L101'></a><a href='#L101'>101</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -258,6 +262,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -293,14 +301,14 @@ export function EmptyState({
 }) {
   return (
     &lt;div
-      className={`rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-12 text-center shadow-[var(--shadow-xs)] ${className}`}
+      className={`border-y border-[var(--color-border)] bg-[var(--color-surface)]/75 px-6 py-14 text-center ${className}`}
     &gt;
-      &lt;div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-sage-soft)] text-[var(--color-midnight-pine)]"&gt;
+      &lt;div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-bordeaux)]"&gt;
         {icon}
       &lt;/div&gt;
-      &lt;h2 className="mt-4 font-display text-lg font-bold text-[var(--color-fg)]"&gt;{title}&lt;/h2&gt;
+      &lt;h2 className="mt-4 font-editorial text-2xl font-semibold text-[var(--color-fg)]"&gt;{title}&lt;/h2&gt;
       &lt;p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--color-fg-muted)]"&gt;{description}&lt;/p&gt;
-      {action &amp;&amp; &lt;div className="mt-5 flex justify-center"&gt;{action}&lt;/div&gt;}
+      {action &amp;&amp; &lt;div className="mt-6 flex justify-center"&gt;{action}&lt;/div&gt;}
     &lt;/div&gt;
   );
 }
@@ -319,9 +327,9 @@ export function ErrorState({
   return (
     &lt;div
       role="alert"
-      className={`rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-6 py-10 text-center shadow-[var(--shadow-xs)] ${className}`}
+      className={`rounded-[var(--radius-lg)] border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-6 py-10 text-center shadow-[var(--shadow-xs)] ${className}`}
     &gt;
-      &lt;div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-danger-bg)] text-[var(--color-danger)]"&gt;
+      &lt;div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]"&gt;
         &lt;AlertTriangle className="h-5 w-5" aria-hidden="true" /&gt;
       &lt;/div&gt;
       &lt;h2 className="mt-3 font-display text-lg font-bold text-[var(--color-fg)]"&gt;{title}&lt;/h2&gt;
@@ -340,12 +348,12 @@ export function ProgressBar({
   value,
   max,
   label,
-  tone = "primary",
+  tone = "bordeaux",
 }: {
   value: number;
   max: number;
   label: string;
-  tone?: "primary" | "warning" | "danger" | "midnight";
+  tone?: "bordeaux" | "mauve" | "champagne" | "warning" | "danger" | "velvet";
 }) {
   const safeMax = Math.max(1, max);
   const pct = Math.min(100, Math.max(0, Math.round((value / safeMax) * 100)));
@@ -354,9 +362,13 @@ export function ProgressBar({
       ? "bg-[var(--color-danger)]"
       : tone === "warning"
         ? "bg-[var(--color-warning)]"
-        : tone === "midnight"
-          ? "bg-[var(--color-midnight-pine)]"
-          : "bg-[var(--color-primary)]";
+        : tone === "velvet"
+          ? "bg-[var(--color-velvet)]"
+          : tone === "mauve"
+            ? <span class="branch-0 cbranch-no" title="branch not covered" >"bg-[var(--color-mauve)]"</span>
+            : tone === "champagne"
+              ? <span class="branch-0 cbranch-no" title="branch not covered" >"bg-[var(--color-champagne)]"</span>
+              : "bg-[var(--color-bordeaux)]";
 &nbsp;
   return (
     &lt;div
@@ -365,11 +377,11 @@ export function ProgressBar({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]"
+      className="h-1.5 w-full overflow-hidden rounded-[var(--radius-xs)] bg-[var(--color-surface-subtle)]"
     &gt;
       &lt;div
         style={{ width: `${pct}%` }}
-        className={`h-full rounded-full transition-all duration-200 ${fillClass}`}
+        className={`h-full transition-all duration-200 ${fillClass}`}
       /&gt;
     &lt;/div&gt;
   );
@@ -381,7 +393,7 @@ export function ProgressBar({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T10:16:40.561Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

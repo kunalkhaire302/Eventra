@@ -29,7 +29,7 @@ const confirmedFutureBooking: BookingRecord = {
   event: {
     id: "evt-pass-1",
     eventCode: "PASS-100",
-    name: "Midnight Botanical Gala",
+    name: "Velvet Noir Gala",
     venue: "Glasshouse Pavilion, Bengaluru",
     category: "FESTIVAL",
     startsAt: futureStart,
@@ -62,7 +62,7 @@ describe("Accessibility, Digital Ticket Pass & Component Interactions", () => {
     expect(screen.getByText("₹2,500")).toBeInTheDocument();
     expect(screen.getByText(/No payment gateway or scannable barcode check is required/i)).toBeInTheDocument();
 
-    const img = screen.getByAltText("Midnight Botanical Gala") as HTMLImageElement;
+    const img = screen.getByAltText("Velvet Noir Gala") as HTMLImageElement;
     fireEvent.error(img);
     expect(img.src).toContain("/images/categories/festival-320.webp");
 

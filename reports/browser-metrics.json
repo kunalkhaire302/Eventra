@@ -1,10 +1,10 @@
 {
-  "measuredAt": "2026-12-10T21:35:43.909Z",
+  "measuredAt": "2026-12-11T10:18:33.842Z",
   "eventsRoute": {
-    "domContentLoadedMs": 1436,
-    "loadMs": 1436,
-    "fcpMs": 1888,
-    "lcpMs": 2456,
-    "cls": 0.0001
+    "domContentLoadedMs": 246,
+    "loadMs": 248,
+    "fcpMs": 848,
+    "lcpMs": 848,
+    "cls": 0.0002
   }
 }

@@ -188,14 +188,20 @@
 <a name='L112'></a><a href='#L112'>112</a>
 <a name='L113'></a><a href='#L113'>113</a>
 <a name='L114'></a><a href='#L114'>114</a>
-<a name='L115'></a><a href='#L115'>115</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -203,6 +209,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -212,21 +219,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -237,7 +244,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">770x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -245,6 +251,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">788x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -264,7 +271,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">85x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -306,30 +320,37 @@
 import type { ButtonHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 &nbsp;
-export type ButtonVariant = "primary" | "midnight" | "lime" | "secondary" | "outline" | "danger" | "ghost";
+export type ButtonVariant =
+  | "primary"
+  | "velvet"
+  | "champagne"
+  | "secondary"
+  | "outline"
+  | "danger"
+  | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 &nbsp;
 const VARIANT_CLASSES: Record&lt;ButtonVariant, string&gt; = {
   primary:
-    "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
-  midnight:
-    "bg-[var(--color-midnight-pine)] text-white hover:bg-[#173D35] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
-  lime:
-    "bg-[var(--color-accent-lime)] text-[var(--color-midnight-pine)] hover:bg-[#CBE857] font-semibold disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+    "bg-[var(--color-bordeaux)] text-[var(--color-white-surface)] hover:bg-[var(--color-bordeaux-hover)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+  velvet:
+    "bg-[var(--color-velvet)] text-[var(--color-dark-fg)] hover:bg-[var(--color-plum)] disabled:opacity-50 border border-[var(--color-dark-border)] shadow-[var(--shadow-xs)]",
+  champagne:
+    "bg-[var(--color-champagne)] text-[var(--color-velvet)] hover:bg-[var(--color-champagne-hover)] font-semibold disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
   secondary:
-    "bg-[var(--color-surface-subtle)] text-[var(--color-fg)] hover:bg-[var(--color-sage-soft)] disabled:opacity-50 border border-[var(--color-border)]",
+    "bg-[var(--color-surface-subtle)] text-[var(--color-fg)] hover:bg-[#E7DDD2] disabled:opacity-50 border border-[var(--color-border)]",
   outline:
-    "bg-[var(--color-surface)] text-[var(--color-fg)] hover:bg-[var(--color-bg)] disabled:opacity-50 border border-[var(--color-border)]",
+    "bg-[var(--color-surface)] text-[var(--color-fg)] hover:bg-[var(--color-surface-subtle)] hover:border-[var(--color-border-strong)] disabled:opacity-50 border border-[var(--color-border)]",
   danger:
-    "bg-[var(--color-danger)] text-white hover:bg-[#991B1B] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+    "bg-[var(--color-danger)] text-[var(--color-white-surface)] hover:bg-[var(--color-danger-fg)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
   ghost:
     "bg-transparent text-[var(--color-fg)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-50 border border-transparent",
 };
 &nbsp;
 const SIZE_CLASSES: Record&lt;ButtonSize, string&gt; = {
-  sm: "min-h-9 px-3 py-1.5 text-sm rounded-lg",
-  md: "min-h-10 px-4 py-2 text-sm rounded-lg",
-  lg: "min-h-11 px-5 py-2.5 text-base rounded-lg",
+  sm: "min-h-9 px-3.5 py-1.5 text-sm rounded-[var(--radius-md)]",
+  md: "min-h-10 px-4 py-2 text-sm rounded-[var(--radius-md)]",
+  lg: "min-h-11 px-5 py-2.5 text-sm font-semibold tracking-wide rounded-[var(--radius-md)]",
 };
 &nbsp;
 const BASE_BUTTON_CLASSES =
@@ -370,7 +391,7 @@ interface LinkButtonProps extends LinkProps {
   className?: string;
 }
 &nbsp;
-/** Accessible single-element navigation control styled cleanly as a Button without nested interactive elements. */
+/** Accessible single-element navigation control styled as a Button without nested interactive elements. */
 export function LinkButton({
   variant = "primary",
   size = "md",
@@ -403,13 +424,13 @@ export function <span class="fstat-no" title="function not covered" >IconButton(
   type = <span class="branch-0 cbranch-no" title="branch not covered" >"button",</span>
   ...props
 }: IconButtonProps) {
-  const dims = <span class="cstat-no" title="statement not covered" >size === "sm" ? "h-9 w-9 rounded-lg" : "h-10 w-10 rounded-lg";</span>
+  const dim = <span class="cstat-no" title="statement not covered" >size === "sm" ? "h-9 w-9" : "h-10 w-10";</span>
 <span class="cstat-no" title="statement not covered" >  return (</span>
     &lt;button
       type={type}
       aria-label={label}
       title={label}
-      className={`${BASE_BUTTON_CLASSES} ${VARIANT_CLASSES[variant]} ${dims} ${className}`}
+      className={`${BASE_BUTTON_CLASSES} ${VARIANT_CLASSES[variant]} ${dim} rounded-[var(--radius-md)] ${className}`}
       {...props}
     &gt;
       {children}
@@ -423,7 +444,7 @@ export function <span class="fstat-no" title="function not covered" >IconButton(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T10:16:40.561Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

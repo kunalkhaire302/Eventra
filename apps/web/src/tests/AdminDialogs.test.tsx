@@ -30,7 +30,7 @@ describe("AddSeatsDialog", () => {
     );
 
     const user = userEvent.setup();
-    const input = screen.getByLabelText("Seats to add");
+    const input = screen.getByLabelText("Additional seats");
     await user.clear(input);
     await user.type(input, "50");
 

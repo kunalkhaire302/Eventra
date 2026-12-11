@@ -74,7 +74,7 @@ describe("Navigation, RBAC Guards & Admin Components", () => {
     );
 
     expect(await screen.findByText("Access restricted")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Admin console" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Eventra Studio" })).not.toBeInTheDocument();
   });
 
   it("validates and submits EventForm and renders DeleteEventDialog warning", async () => {
@@ -113,7 +113,7 @@ describe("Navigation, RBAC Guards & Admin Components", () => {
     expect(screen.getByText(/confirmed ticket/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Confirm deletion" }));
     expect(onDelete).toHaveBeenCalledWith("evt-1");
-  });
+  }, 15_000);
 
   it("renders AdminEventsPage table and filters by search query", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(

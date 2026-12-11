@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">66.66% </span>
+                <span class="strong">64.7% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>10/15</span>
+                <span class='fraction'>11/17</span>
             </div>
         
             
@@ -131,9 +131,7 @@
 <a name='L55'></a><a href='#L55'>55</a>
 <a name='L56'></a><a href='#L56'>56</a>
 <a name='L57'></a><a href='#L57'>57</a>
-<a name='L58'></a><a href='#L58'>58</a>
-<a name='L59'></a><a href='#L59'>59</a>
-<a name='L60'></a><a href='#L60'>60</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L58'></a><a href='#L58'>58</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -145,13 +143,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -188,10 +188,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import type { ReactNode } from "react";
 &nbsp;
 export function Card({
@@ -199,18 +195,20 @@ export function Card({
   className = "",
   children,
 }: {
-  variant?: "default" | "subtle" | "midnight";
+  variant?: "default" | "subtle" | "velvet" | "plum";
   className?: string;
   children: ReactNode;
 }) {
   const styles =
-    variant === "midnight"
-      ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-midnight-pine)] bg-[var(--color-midnight-pine)] text-white shadow-[var(--shadow-sm)]"</span>
-      : variant === "subtle"
-        ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-border)] bg-[var(--color-bg)]"</span>
-        : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]";
+    variant === "velvet"
+      ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-dark-border)] bg-[var(--color-velvet)] text-[var(--color-dark-fg)] shadow-[var(--shadow-sm)]"</span>
+      : variant === "plum"
+        ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-dark-border)] bg-[var(--color-plum)] text-[var(--color-dark-fg)] shadow-[var(--shadow-sm)]"</span>
+        : variant === "subtle"
+          ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-border)] bg-[var(--color-surface-subtle)]"</span>
+          : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]";
 &nbsp;
-  return &lt;div className={`rounded-xl border ${styles} ${className}`}&gt;{children}&lt;/div&gt;;
+  return &lt;div className={`rounded-[var(--radius-lg)] border ${styles} ${className}`}&gt;{children}&lt;/div&gt;;
 }
 &nbsp;
 export function KpiCard({
@@ -228,26 +226,22 @@ export function KpiCard({
 }) {
   return (
     &lt;div
-      className={`rounded-xl border p-5 transition-shadow duration-150 ${
+      className={`border-l-2 px-4 py-3 ${
         highlight
-          ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[#B7CEC2] bg-[var(--color-sage-soft)]/50 shadow-[var(--shadow-xs)]"</span>
-          : "border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]"
+          ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-warning)] bg-[var(--color-warning-bg)]/55"</span>
+          : "border-[var(--color-border-strong)] bg-transparent"
       }`}
     &gt;
-      &lt;div className="flex items-start justify-between gap-3"&gt;
-        &lt;p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]"&gt;
+      &lt;div className="flex items-center justify-between gap-2"&gt;
+        &lt;p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]"&gt;
           {label}
         &lt;/p&gt;
-        {icon &amp;&amp; (
-          &lt;span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-primary)]"&gt;
-            {icon}
-          &lt;/span&gt;
-        )}
+        {icon &amp;&amp; &lt;span className="text-[var(--color-bordeaux)]"&gt;{icon}&lt;/span&gt;}
       &lt;/div&gt;
-      &lt;p className="mt-2.5 font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums sm:text-3xl"&gt;
+      &lt;p className="mt-1.5 font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums"&gt;
         {typeof value === "number" ? value.toLocaleString("en-IN") : <span class="branch-1 cbranch-no" title="branch not covered" >value}</span>
       &lt;/p&gt;
-      {hint &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;p className="mt-1 text-xs text-[var(--color-fg-muted)]"&gt;{hint}&lt;/p&gt;}</span>
+      {hint &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;p className="mt-0.5 text-xs text-[var(--color-fg-muted)]"&gt;{hint}&lt;/p&gt;}</span>
     &lt;/div&gt;
   );
 }
@@ -258,7 +252,7 @@ export function KpiCard({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T10:16:40.561Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
