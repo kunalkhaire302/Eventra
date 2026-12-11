@@ -1,10 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { AdminLayout } from "../components/layout/AdminLayout.js";
 import { CustomerLayout } from "../components/layout/CustomerLayout.js";
 import { ToastProvider } from "../components/ui/Toast.js";
 import { AuthProvider } from "../features/auth/AuthContext.js";
+import { queryClient } from "../lib/queryClient.js";
 import { EventsPage } from "../pages/EventsPage.js";
 import { ProtectedRoute } from "../routes/ProtectedRoute.js";
 
@@ -13,6 +13,9 @@ const LoginPage = lazy(() =>
 );
 const RegisterPage = lazy(() =>
   import("../pages/RegisterPage.js").then((m) => ({ default: m.RegisterPage })),
+);
+const AdminLayout = lazy(() =>
+  import("../components/layout/AdminLayout.js").then((m) => ({ default: m.AdminLayout })),
 );
 const EventDetailsPage = lazy(() =>
   import("../pages/EventDetailsPage.js").then((m) => ({ default: m.EventDetailsPage })),
@@ -48,15 +51,6 @@ const AdminEventEditPage = lazy(() =>
     default: m.AdminEventEditPage,
   })),
 );
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 20_000,
-      refetchOnWindowFocus: true,
-    },
-  },
-});
 
 function RouteFallback() {
   return (
@@ -143,7 +137,9 @@ export function App() {
                 path="/admin"
                 element={
                   <ProtectedRoute requireAdmin>
-                    <AdminLayout />
+                    <Suspense fallback={<RouteFallback />}>
+                      <AdminLayout />
+                    </Suspense>
                   </ProtectedRoute>
                 }
               >

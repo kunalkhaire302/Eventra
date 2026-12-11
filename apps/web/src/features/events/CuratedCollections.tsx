@@ -1,6 +1,6 @@
 import { CATEGORY_LABELS, type EventCategory } from "@eventra/shared";
 import { ArrowUpRight } from "lucide-react";
-import { getCategoryFallbackImage, getEventImageSrcSet } from "../../lib/eventImages.js";
+import { getCategoryFallbackImage } from "../../lib/eventImages.js";
 
 interface EditorialCollection {
   category: EventCategory;
@@ -90,8 +90,8 @@ export function CuratedCollections({
         >
           <img
             src={getCategoryFallbackImage(lead.category, "card")}
-            srcSet={getEventImageSrcSet(getCategoryFallbackImage(lead.category, "hero"))}
-            sizes="(max-width: 768px) 100vw, 50vw"
+            srcSet={`${getCategoryFallbackImage(lead.category, "thumb")} 320w, ${getCategoryFallbackImage(lead.category, "card")} 800w`}
+            sizes="(max-width: 768px) 320px, 50vw"
             alt=""
             aria-hidden="true"
             width={800}
@@ -135,8 +135,6 @@ export function CuratedCollections({
             >
               <img
                 src={getCategoryFallbackImage(item.category, "thumb")}
-                srcSet={getEventImageSrcSet(getCategoryFallbackImage(item.category, "hero"))}
-                sizes="(max-width: 640px) 100vw, 25vw"
                 alt=""
                 aria-hidden="true"
                 width={320}

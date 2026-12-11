@@ -15,7 +15,8 @@ function preloadEditorialFontsPlugin(): Plugin {
             (name) =>
               name.endsWith(".woff2") &&
               (name.includes("bodoni-moda-latin-600-normal") ||
-                name.includes("bodoni-moda-latin-500-italic")),
+                name.includes("bodoni-moda-latin-500-italic") ||
+                name.includes("inter-latin-400-normal")),
           )
           .sort()
           .map(
@@ -32,6 +33,27 @@ function preloadEditorialFontsPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), preloadEditorialFontsPlugin()],
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/lucide-react")) {
+            return "icons";
+          }
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/react-router")
+          ) {
+            return "react-vendor";
+          }
+          if (id.includes("node_modules/@tanstack/react-query")) {
+            return "query-vendor";
+          }
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),

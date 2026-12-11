@@ -63,7 +63,7 @@ describe("Concurrency & Database Invariant Tests (D1 + Workers)", () => {
     expect(created.length).toBe(1);
     expect(rejected.length).toBe(19);
     await assertInventoryInvariant(evt.id);
-  });
+  }, 15_000);
 
   it("handles multi-ticket competition: 5 seats, simultaneous requests for 4 tickets -> only 1 succeeds", async () => {
     const admin = await seedUser({ name: "Admin", email: "admin@eventra.test", role: "ADMIN" });

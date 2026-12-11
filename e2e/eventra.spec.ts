@@ -117,6 +117,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.getByRole("button", { name: /E2E Customer/i }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole("heading", { name: "Sign in to Eventra" })).toBeVisible();
     await snap(page, "01-login.png");
 
     await page.getByLabel("Email address").fill(uniqueEmail);
