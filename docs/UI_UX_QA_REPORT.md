@@ -2,9 +2,8 @@
 
 **Verification Date:** 2026-12-11  
 **Workspace Target:** Eventra 3.0 (`feat/eventra-v3-velvet-noir` — `apps/web`, `apps/api`, `packages/shared`, `e2e`)  
-**Baseline Deployed v2 Environments (Untouched by v3 branch):**  
-- Staging Baseline: `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`)  
-- Production Baseline: `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
+**Verified Staging Deployment (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, `eventra-staging-db`)  
+**Production Baseline (Pre-v3 Release):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
 
 ---
 
@@ -16,8 +15,9 @@
 | **TypeScript Strict + CF Types** | `npm run typecheck` | 4 targets | Passed | 0 | 0 | `cf:types` + `tsc --noEmit` across `@eventra/shared`, `@eventra/api`, `@eventra/web` |
 | **Backend Tests (`workerd` + D1)** | `npm --workspace @eventra/api run test:coverage` | 9 files / 36 tests | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, **100% Funcs** (includes 4 parallel D1 concurrency tests) |
 | **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 12 files / 32 tests | 32 | 0 | 0 | **81.56% Lines**, 80.91% Stmts, 78.84% Branches, 72.69% Functions (`VelvetNoirV3.test.tsx`, `AuditRegressions`, `AccessibilityAndInteractions`, etc.) |
-| **Playwright E2E (`wrangler dev` + D1)** | `CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward URL sync, Printable Pass, `/profile`, Mobile Quick Dock, 9 viewports (`320px`–`1920px`), `0` table overflow, `0` broken images, `0` console errors (`24.5s`) |
-| **Production Build Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `90` static assets (`dist/index.html` preloading `Bodoni Moda` `woff2`; `index.js` `473.26 kB` / `142.40 kB` gzip; `index.css` `54.68 kB` / `10.01 kB` gzip); Worker total upload `2762.23 KiB` (`527.88 KiB` gzip) |
+| **Remote Staging E2E (`eventra-staging`)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward URL sync, Printable Pass, `/profile`, Mobile Quick Dock, 9 viewports (`320px`–`1920px`), `0` table overflow, `0` broken images, `0` console errors (`1.1m`) |
+| **Remote Staging WebP Assets & Concurrency** | `verify_staging_assets.mjs` & `BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs` | 47 assets + 7 concurrency scenarios | 54 | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); `7/7` HTTP concurrency checks passed; `eventra-staging-db` (`15` events, `invariant_violations = 0`) |
+| **Production Build Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `index.js` `171.00 kB` (`48.68 kB` gzip) + `react-vendor` `249.61 kB` (`79.34 kB` gzip) + `icons` `21.65 kB` (`7.79 kB` gzip) + `AuthShell` `132.74 kB` (`40.13 kB` gzip); `dist/index.html` preloads `Bodoni Moda` (`600`, `500 italic`) + `Inter` (`400`); Worker total `2762.23 KiB` (`527.88 KiB` gzip) |
 
 ---
 
@@ -56,18 +56,22 @@ All nine viewports rendered with zero horizontal document overflow (`document.do
 
 ---
 
-## 4. Measured Performance & Lighthouse Audits (Eventra 3.0 Local `wrangler dev`)
+## 4. Measured Performance & Lighthouse Audits (Live Cloudflare Staging `bc8881b0`)
 
-Measured locally against built workers (`npm run build` -> `wrangler dev --local` + local D1) with Playwright Chromium (`reports/browser-metrics.json`) and Chrome Lighthouse CLI (`--only-categories=performance,accessibility,best-practices`):
+Measured against live Cloudflare Workers Staging (`https://eventra-staging.kunalkhaire302.workers.dev`) using Chrome Lighthouse CLI (`--only-categories=performance,accessibility,best-practices`) and Playwright Chromium (`reports/browser-metrics.json`):
 
-| Route / Method | Metric | Measured Result | Environment / Notes |
+| Route / Method | Metric | Measured Result | Environment / Limitations |
 |---|---|---|---|
-| **`/login` (Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`100 / 100`**, **`100 / 100`**, `96 / 100` | Simulated Mobile 4G on `http://127.0.0.1:8791` |
-| **`/login` (Lighthouse CLI)** | **FCP / LCP / CLS / TBT** | `0.9 s`, **`0.9 s`**, **`0`**, **`10 ms`** | Vite-preloaded `Bodoni Moda` `.woff2` subsets |
-| **`/events` (Authenticated Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`86 / 100`**, **`100 / 100`**, **`100 / 100`** | Single-host HTTP/1.1 local `wrangler dev` (no Brotli / HTTP/2 edge multiplexing) |
-| **`/events` (Authenticated Lighthouse CLI)** | **FCP / LCP / CLS / TBT** | `0.8 s`, `3.8 s` (local HTTP/1.1 4G), **`0.002`**, `180 ms` | Protected route waits for `/api/auth/me` before rendering discovery DOM |
-| **`/events` (Chromium Event Timing / INP)** | Category chip click / Max nav transition | **`106 ms`** (`108` events observed, `568 ms` initial login-nav transition) | Interactive responsiveness well under 200ms threshold |
-| **`/events` (Playwright Observer `reports/browser-metrics.json`)** | `domContentLoaded` / `FCP` / `LCP` / `CLS` | `246 ms` / `848 ms` / **`848 ms`** / **`0.0002`** | Measured post-final-edit in Playwright Chrome (`1280×800`) |
+| **`/events` (Desktop Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`90 / 100`**, **`100 / 100`**, **`100 / 100`** | Staging edge (`--preset=desktop`, `benchmarkIndex: 940`) |
+| **`/events` (Desktop Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `0.7 s`, **`0.9 s`**, **`10 ms`**, **`0.001`** | Fast first paint & layout stability under single-origin Workers |
+| **`/login` (Mobile Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`88 / 100`**, **`100 / 100`**, `96 / 100` | Simulated Slow-4G + 4x CPU (`benchmarkIndex: 864`), pre-warmed lazy auth chunk |
+| **`/login` (Mobile Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `1.1 s`, **`1.1 s`**, `430 ms`, **`0`** | Vite-preloaded `Bodoni Moda` (`600`, `500 italic`) + `Inter` (`400`) `.woff2` |
+| **`/events` (Mobile Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | `73 / 100`, **`100 / 100`**, **`100 / 100`** | Simulated Slow-4G + 4x CPU on throttled host (`benchmarkIndex: 781.5` vs prior `1798` baseline); **`TBT` cut 7x** (`5,140 ms → 720 ms`) |
+| **`/events` (Mobile Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `1.3 s`, `2.8 s`, `720 ms`, **`0.002`** | `ProtectedRoute` enforces `/api/auth/me` before mounting private discovery DOM |
+| **`/events` (Staging Waterfall & Chrome INP)** | Real load / `/api/auth/me` / `/api/events/search` / Chip INP | `2.1 s` (`0.98–1.12s` warm) / `229 ms` / `177 ms` / **`≤ 32 ms` INP** | Parallel bootstrap prefetch in `main.tsx` eliminated post-mount auth stall |
+| **`/events` (Playwright Observer `reports/browser-metrics.json`)** | `domContentLoaded` / `load` / `FCP` / `LCP` / `CLS` | `504 ms` / `510 ms` / `1,740 ms` / **`1,780 ms`** / **`0.0001`** | Measured against live staging HTTPS in Playwright Chrome (`1280×800`) |
+
+> **Measurement Limitations:** Host CPU throttling during afternoon runs lowered Chrome's `benchmarkIndex` (`781–940` vs `1,798–2,092` earlier) while running via local TLS proxy (`~470–630 ms` initial TTFB), adding ~4x compounding overhead under Lighthouse's 4x mobile CPU slowdown; additionally, `/events` enforces authenticated `/api/auth/me` validation inside `ProtectedRoute` prior to mounting protected content.
 
 ---
 

@@ -1,9 +1,9 @@
 # Eventra — Automated Test & Verification Report
 
-- **Execution Date:** 2026-12-11 (**Eventra 3.0 — Velvet Noir** Local Workers Verification; live Cloudflare Staging & Production remain on **Eventra 2.0** pending deployment authorization)
+- **Execution Date:** 2026-12-11 (**Eventra 3.0 — Velvet Noir** Verified on Live Cloudflare Staging `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`)
 - **Environment:** Windows (`Node.js v24.18.0`, `npm v11.16.0`), Cloudflare Workers Vitest runtime (`@cloudflare/vitest-plugin` + `workerd` + local D1 SQLite), `wrangler 4.173.0`, Playwright Chrome (`channel: "chrome"` local; Chromium in CI), Headless Chrome Lighthouse CLI
-- **Live Staging URL (v2 Baseline):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`, previous rollback `03c05efb-5465-4648-bdee-66e08b021aec`)
-- **Live Production URL (v2 Baseline):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`, previous rollback `616db003-5f06-49d5-aa65-ad9c98496c0b`)
+- **Live Staging URL (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`)
+- **Live Production URL (Pre-v3 Baseline):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
 
 ---
 
@@ -13,10 +13,10 @@
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
 | **Frontend (React + RTL — Eventra 3.0)** | `npm --workspace @eventra/web run test:coverage` | 32 | 32 | 0 | 0 | **81.56% Lines**, 80.91% Stmts, 78.84% Branches, 72.69% Functions (`reports/frontend/index.html`) |
-| **End-to-End Browser (Eventra 3.0 Local `wrangler dev`)** | `CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, URL-synced Search/Filters, Signature Ticket Pass, `/profile`, 16 screenshots (`docs/screenshots/v3/`), 9 viewports (`320px`–`1920px`), `LCP = 848ms`, `CLS = 0.0002` (`24.5s`) |
-| **Lighthouse & Interaction Performance (Eventra 3.0 Local `wrangler dev`)** | Headless Chrome Lighthouse CLI & Event Timing API | 2 routes + INP | Passed | 0 | 0 | `/login`: Perf **`100`**, A11y **`100`**, BP `96` (`LCP 0.9s`, `TBT 10ms`, `CLS 0`); `/events`: Perf **`86`**, A11y **`100`**, BP **`100`** (`LCP 3.8s` Slow-4G throttled, `CLS 0.002`, `TBT 180ms`; chip-click INP **`106ms`**) |
-| **Parallel HTTP Concurrency (Remote Staging v2)** | `scripts/verify-staging-concurrency.mjs` (`eventra-staging`) | 7 scenarios | 7 | 0 | 0 | Verified over live HTTPS against remote `eventra-staging-db` (`15` events, `invariant_diff = 0`) |
-| **Non-Destructive Production Smoke & Telemetry (v2)** | `https://eventra.kunalkhaire302.workers.dev` (`9f32c498-0df4-49d9-ab1b-e1aeb9483780`) | 16 API + 47 WebP | 63 | 0 | 0 | Health, Ready, OpenAPI, SPA, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC/CSRF `403`, `47/47` WebP (`2,858,154` bytes), `event_count = 7`, `invariant_diff = 0`, `0` telemetry errors |
+| **End-to-End Browser (Eventra 3.0 Live Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, URL-synced Search/Filters, Signature Ticket Pass, `/profile`, 16 screenshots (`docs/screenshots/v3/`), 9 viewports (`320px`–`1920px`), `LCP = 1780ms`, `CLS = 0.0001` (`1.1m`) |
+| **Live Staging WebP Assets & Lighthouse Audit** | `verify_staging_assets.mjs` & headless Chrome Lighthouse CLI | 47 assets + 3 presets | Passed | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); Desktop `/events` Perf **`90`**, A11y **`100`**, BP **`100`** (`LCP 0.9s`, `TBT 10ms`, `CLS 0.001`); Mobile `/login` Perf **`88`**, A11y **`100`**, BP `96` (`LCP 1.1s`, `CLS 0`); Mobile `/events` Perf `73` (on throttled host `benchmarkIndex 781.5`), A11y **`100`**, BP **`100`** (`LCP 2.8s`, `CLS 0.002`, `TBT` cut `5,140→720ms`; INP **`≤ 32ms`**) |
+| **Parallel HTTP Concurrency (Remote Staging v3)** | `BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified over live HTTPS against remote `eventra-staging-db` (`15` events, `invariant_violations = 0`) |
+| **Non-Destructive Production Smoke & Telemetry (v2 Baseline)** | `https://eventra.kunalkhaire302.workers.dev` (`9f32c498-0df4-49d9-ab1b-e1aeb9483780`) | 16 API + 47 WebP | 63 | 0 | 0 | Health, Ready, OpenAPI, SPA, `HttpOnly`/`Secure`/`SameSite=Lax`, `no-store`, RBAC/CSRF `403`, `47/47` WebP (`2,858,154` bytes), `event_count = 7`, `invariant_diff = 0`, `0` telemetry errors |
 | **Static Checks & Build** | `npm run lint`, `npm run typecheck`, `npm run build` | Workspace-wide | Passed | 0 | 0 | Strict TypeScript, ESLint (`0` errors/warnings), 83 static assets (`47` WebP files; `527.88 KiB` Worker upload gzip) |
 
 ---
@@ -87,12 +87,12 @@ Command: `npm --workspace @eventra/web run test:coverage`
 
 ## 4. End-to-End Browser Verification (`e2e/eventra.spec.ts`)
 
-Verified for **Eventra 3.0 — Velvet Noir** against local `wrangler dev` (`3/3` in `24.5s`, `docs/screenshots/` and `docs/screenshots/v3/`); prior **Eventra 2.0** baseline was verified against live remote Cloudflare staging (`https://eventra-staging.kunalkhaire302.workers.dev`, `3/3` in `39.4s`):
+Verified for **Eventra 3.0 — Velvet Noir** directly against live remote Cloudflare Staging (`https://eventra-staging.kunalkhaire302.workers.dev`, Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, `3/3` in `1.1m`, `docs/screenshots/` and `docs/screenshots/v3/`):
 
 - **Browser Engine:** Google Chrome (`channel: "chrome"`; configured to use Playwright Chromium automatically in Linux CI)
 - **Console / Page Errors:** `0` unexpected `console.error` or `pageerror` events
 - **Responsive Breakpoints Checked:** `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px` (zero horizontal overflow; `tableOverflow === false` at `1280px`)
-- **Accessibility, Performance & Asset Integrity Verified:** `"Skip to main content"` Tab focus (`#main-content`), Escape-key dialog dismissal, browser Back/Forward filter persistence, ARIA alert/dialog/tab roles, zero broken `<img>` assets (`naturalWidth > 0`), and Chromium `/events` metrics (`domContentLoaded = 246ms`, `load = 248ms`, `FCP = 848ms`, `LCP = 848ms`, `CLS = 0.0002`, `reports/browser-metrics.json`).
+- **Accessibility, Performance & Asset Integrity Verified:** `"Skip to main content"` Tab focus (`#main-content`), Escape-key dialog dismissal, browser Back/Forward filter persistence, ARIA alert/dialog/tab roles, zero broken `<img>` assets (`naturalWidth > 0`), and Chromium `/events` metrics (`domContentLoaded = 504ms`, `load = 510ms`, `FCP = 1740ms`, `LCP = 1780ms`, `CLS = 0.0001`, `reports/browser-metrics.json`).
 
 ### Verified Scenarios
 1. **Customer End-to-End Flow:** Registration -> event discovery & skip link -> Web Vitals check -> logout/login -> Back/Forward category & INR price filtering -> event details -> ticket quantity stepper (`2` tickets) -> transactional booking confirmation & booking reference display -> My Bookings inspection -> Printable Digital Pass (`/bookings/:id`) -> Account Profile (`/profile`) -> Escape-key dismissal & confirmation of cancellation dialog -> seat restoration & browser reload persistence -> 320px–1920px responsive check.
