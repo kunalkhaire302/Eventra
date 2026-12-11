@@ -1,14 +1,15 @@
 import {
   CATEGORY_LABELS,
   EVENT_CATEGORIES,
+  formatInrFromMinor,
   type EventCategory,
   type EventRecord,
 } from "@eventra/shared";
 import { useEffect, useState } from "react";
 import { Button } from "../../components/ui/Button.js";
 import { FieldWrapper, Input, Select, Textarea } from "../../components/ui/Input.js";
-import { EventCard } from "../events/EventCard.js";
 import { ApiClientError } from "../../lib/api.js";
+import { EventCard } from "../events/EventCard.js";
 
 export interface EventFormSubmitPayload {
   eventCode: string;
@@ -125,14 +126,15 @@ export function EventForm({
   const previewEvent: EventRecord = {
     id: initialEvent?.id ?? "preview",
     eventCode: eventCode.trim().toUpperCase() || "EVT-PREVIEW",
-    name: name.trim() || "Untitled Event Preview",
-    description: description.trim() || "Event description preview.",
+    name: name.trim() || "Untitled Experience Preview",
+    description: description.trim() || "Experience summary preview.",
     venue: venue.trim() || "Venue location",
     category,
     startsAt: Number.isNaN(previewDate.getTime())
       ? new Date(Date.now() + 7 * 86_400_000).toISOString()
       : previewDate.toISOString(),
-    ticketPriceMinor: Number.isFinite(previewPrice) && previewPrice >= 0 ? Math.round(previewPrice * 100) : 0,
+    ticketPriceMinor:
+      Number.isFinite(previewPrice) && previewPrice >= 0 ? Math.round(previewPrice * 100) : 0,
     totalSeats: Number.isInteger(previewSeats) && previewSeats >= 1 ? previewSeats : 100,
     availableSeats:
       mode === "edit" && initialEvent
@@ -148,23 +150,23 @@ export function EventForm({
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-8" noValidate>
+    <div className="grid gap-10 lg:grid-cols-12">
+      {/* Split-Pane Authoring Column (Open Ruled Sections) */}
+      <form onSubmit={handleSubmit} className="space-y-8 lg:col-span-7" noValidate>
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-4 py-3 text-sm font-medium text-[#991B1B]"
+            className="rounded-[var(--radius-md)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm font-medium text-[var(--color-danger-fg)]"
           >
             {errorMsg}
           </div>
         )}
 
-        {/* Section 1: Basic Event Information */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-            1. Basic information
+        <section className="space-y-4 border-t border-[var(--color-border-strong)] pt-5">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-bordeaux)]">
+            01 · Basic information
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <FieldWrapper
               id="evt-code"
               label="Event code"
@@ -189,7 +191,7 @@ export function EventForm({
                 <Input
                   id="evt-name"
                   required
-                  placeholder="India Systems & Cloud Summit"
+                  placeholder="India Edge & Cloud Systems Summit"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -201,12 +203,11 @@ export function EventForm({
           </div>
         </section>
 
-        {/* Section 2: Category & Description */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-            2. Category &amp; description
+        <section className="space-y-4 border-t border-[var(--color-border-strong)] pt-5">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-bordeaux)]">
+            02 · Category &amp; description
           </h2>
-          <div className="mt-4 space-y-4">
+          <div className="space-y-4">
             <div className="max-w-xs">
               <FieldWrapper id="evt-category" label="Category" required>
                 <Select
@@ -231,7 +232,7 @@ export function EventForm({
                 id="evt-desc"
                 rows={4}
                 required
-                placeholder="Describe the schedule, speakers, or performance details..."
+                placeholder="Describe the programme, atmosphere, and keynote highlights..."
                 value={description}
                 onChange={(e) => {
                   setDescription(e.target.value);
@@ -242,12 +243,11 @@ export function EventForm({
           </div>
         </section>
 
-        {/* Section 3: Schedule & Venue */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-            3. Schedule and venue
+        <section className="space-y-4 border-t border-[var(--color-border-strong)] pt-5">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-bordeaux)]">
+            03 · Schedule &amp; venue
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <FieldWrapper id="evt-date" label="Event date" required>
               <Input
                 id="evt-date"
@@ -291,18 +291,17 @@ export function EventForm({
           </div>
         </section>
 
-        {/* Section 4: Pricing & Capacity */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">
-            4. Ticket configuration
+        <section className="space-y-4 border-t border-[var(--color-border-strong)] pt-5">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-bordeaux)]">
+            04 · Pricing &amp; capacity
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <FieldWrapper
               id="evt-price"
               label="Ticket price (₹ INR)"
               hint={
                 mode === "edit"
-                  ? "Existing confirmed bookings retain their original booking price."
+                  ? "Existing confirmed reservations preserve their original unit price."
                   : undefined
               }
               required
@@ -327,7 +326,7 @@ export function EventForm({
               label="Total seat capacity"
               hint={
                 mode === "edit" && initialEvent
-                  ? `Available: ${initialEvent.availableSeats}. Use "Add seats" on the events table to increase capacity.`
+                  ? `Available: ${initialEvent.availableSeats}. Expand seats from Manage events.`
                   : undefined
               }
             >
@@ -348,47 +347,67 @@ export function EventForm({
           </div>
         </section>
 
-        {/* Section 5: Event Artwork */}
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]">
-          <h2 className="font-display text-lg font-bold text-[var(--color-fg)]">5. Artwork</h2>
-          <div className="mt-4">
-            <FieldWrapper
+        <section className="space-y-4 border-t border-[var(--color-border-strong)] pt-5">
+          <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-bordeaux)]">
+            05 · Event photography
+          </h2>
+          <FieldWrapper
+            id="evt-image"
+            label="Image URL (optional)"
+            hint="Leave blank to apply Eventra's licensed category photograph automatically. Invalid URLs fall back cleanly."
+          >
+            <Input
               id="evt-image"
-              label="Image URL (optional)"
-              hint="Leave blank to use Eventra's curated category photograph automatically. Invalid external URLs fall back cleanly."
-            >
-              <Input
-                id="evt-image"
-                placeholder="/images/categories/conference.webp or https://..."
-                value={imageUrl}
-                onChange={(e) => {
-                  setImageUrl(e.target.value);
-                  setDirty(true);
-                }}
-              />
-            </FieldWrapper>
-          </div>
+              placeholder="/images/categories/conference.webp or https://..."
+              value={imageUrl}
+              onChange={(e) => {
+                setImageUrl(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </FieldWrapper>
         </section>
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border-strong)] pt-5 sm:flex-row sm:justify-end">
           <Button variant="outline" disabled={submitting} onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" variant="midnight" isLoading={submitting}>
+          <Button type="submit" variant="primary" isLoading={submitting}>
             {mode === "create" ? "Create event" : "Save changes"}
           </Button>
         </div>
       </form>
 
-      {/* Live Card Preview */}
-      <aside className="lg:col-span-4" aria-label="Live event card preview">
-        <div className="space-y-3 lg:sticky lg:top-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
-            Live discovery preview
-          </p>
+      {/* Split-Pane Live Velvet Noir Preview */}
+      <aside className="lg:col-span-5" aria-label="Live event preview">
+        <div className="space-y-4 rounded-[var(--radius-md)] border border-[var(--color-dark-border)] bg-[var(--color-velvet)] p-5 text-[var(--color-dark-fg)] shadow-[var(--shadow-sm)] lg:sticky lg:top-8">
+          <div className="flex items-center justify-between border-b border-[var(--color-dark-border)] pb-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-champagne)]">
+              Live Customer Preview
+            </p>
+            <span className="font-mono text-xs text-[var(--color-dark-muted)]">
+              {previewEvent.eventCode}
+            </span>
+          </div>
+
           <div className="pointer-events-none" aria-hidden="true">
             <EventCard event={previewEvent} priority previewOnly />
           </div>
+
+          <dl className="grid grid-cols-2 gap-3 border-t border-[var(--color-dark-border)] pt-3 text-xs">
+            <div>
+              <dt className="text-[var(--color-dark-muted)]">Admission (paise-safe)</dt>
+              <dd className="mt-0.5 font-semibold text-[var(--color-champagne)] tabular-nums">
+                {formatInrFromMinor(previewEvent.ticketPriceMinor)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-dark-muted)]">Inventory allocation</dt>
+              <dd className="mt-0.5 font-semibold text-[var(--color-dark-fg)] tabular-nums">
+                {previewEvent.availableSeats} / {previewEvent.totalSeats} seats
+              </dd>
+            </div>
+          </dl>
         </div>
       </aside>
     </div>

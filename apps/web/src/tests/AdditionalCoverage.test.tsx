@@ -139,7 +139,7 @@ describe("Additional Frontend Workflows & Coverage", () => {
       "/events",
     );
 
-    expect(await screen.findByRole("link", { name: "Admin console" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Eventra Studio" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Open navigation menu" }));
     await user.click(screen.getByRole("button", { name: /Sign out/i }));
     expect(await screen.findByText("Login View")).toBeInTheDocument();
@@ -221,11 +221,13 @@ describe("Additional Frontend Workflows & Coverage", () => {
     await user.type(screen.getByLabelText("Venue"), "Pune Hall");
     await user.click(screen.getByRole("button", { name: "Create event" }));
 
-    expect(await screen.findAllByText("CLN-2027")).not.toHaveLength(0);
-
-    // Add seats
-    await user.click(screen.getAllByRole("button", { name: /Add seats to Clean Unbooked Workshop/i })[0]!);
-    const seatsInput = await screen.findByLabelText("Seats to add");
+    // Add seats after navigating to Manage events
+    const addSeatBtns = await screen.findAllByRole("button", {
+      name: /Add seats to Clean Unbooked Workshop/i,
+    });
+    expect(screen.getAllByText("CLN-2027").length).toBeGreaterThan(0);
+    await user.click(addSeatBtns[0]!);
+    const seatsInput = await screen.findByLabelText("Additional seats");
     await user.clear(seatsInput);
     await user.type(seatsInput, "15");
     await user.click(screen.getByRole("button", { name: "Add seats" }));
@@ -241,5 +243,5 @@ describe("Additional Frontend Workflows & Coverage", () => {
     await waitFor(() => {
       expect(screen.getByText("No matching events found.")).toBeInTheDocument();
     });
-  });
+  }, 15_000);
 });

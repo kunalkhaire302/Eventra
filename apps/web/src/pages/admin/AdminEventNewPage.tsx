@@ -26,13 +26,13 @@ export function AdminEventNewPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Event Publishing"
+        eyebrow="Experience Builder · Create"
         title="Create new event"
-        description="Publish a new upcoming event with unique event code and initial seat inventory."
+        description="Author an upcoming experience with unique code, schedule, pricing, and initial capacity."
         breadcrumbs={[
-          { label: "Admin", to: "/admin" },
+          { label: "Eventra Studio", to: "/admin" },
           { label: "Manage events", to: "/admin/events" },
           { label: "Create event" },
         ]}

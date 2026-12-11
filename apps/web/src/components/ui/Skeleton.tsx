@@ -2,14 +2,14 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-md bg-[var(--color-border)]/75 ${className}`}
+      className={`animate-pulse rounded-[var(--radius-md)] bg-[var(--color-border)]/70 ${className}`}
     />
   );
 }
 
 export function EventCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]">
+    <div className="overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]">
       <Skeleton className="aspect-video w-full rounded-none" />
       <div className="space-y-3 p-5">
         <div className="flex items-center justify-between">

@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AvailabilityBadge, Badge } from "../../components/ui/Badge.js";
 import { Button, LinkButton } from "../../components/ui/Button.js";
-import { Card } from "../../components/ui/Card.js";
 import { ErrorState, ProgressBar } from "../../components/ui/Feedback.js";
 import { Input, Select } from "../../components/ui/Input.js";
 import { PageHeader } from "../../components/ui/Navigation.js";
@@ -44,7 +43,7 @@ function EventThumb({ event }: { event: EventRecord }) {
         const next = getNextFallbackImage(src, event.category, "thumb");
         if (next) setSrc(next);
       }}
-      className="h-8 w-14 shrink-0 rounded-md border border-[var(--color-border)] bg-[var(--color-midnight-pine)] object-cover"
+      className="h-8 w-14 shrink-0 rounded-[var(--radius-xs)] border border-[var(--color-border)] bg-[var(--color-velvet)] object-cover"
     />
   );
 }
@@ -116,22 +115,23 @@ export function AdminEventsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Inventory & Schedules"
+        eyebrow="Eventra Studio · Inventory & Schedules"
         title="Event management"
-        description="Create events, update schedules or pricing, expand capacity, and manage lifecycle status."
-        breadcrumbs={[{ label: "Admin", to: "/admin" }, { label: "Manage events" }]}
+        description="Manage live schedules, admission pricing, seat inventory expansion, and lifecycle status."
+        breadcrumbs={[{ label: "Eventra Studio", to: "/admin" }, { label: "Manage events" }]}
         actions={
-          <LinkButton to="/admin/events/new" variant="midnight">
+          <LinkButton to="/admin/events/new" variant="primary">
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
             Create event
           </LinkButton>
         }
       />
 
-      <Card className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+      {/* Single-Row Architectural Studio Toolbar */}
+      <div className="flex flex-col gap-3 border-y border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-fg-muted)]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-bordeaux)]"
             aria-hidden="true"
           />
           <label htmlFor="admin-events-search" className="sr-only">
@@ -146,15 +146,16 @@ export function AdminEventsPage() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
           <label htmlFor="admin-category-filter" className="sr-only">
             Category filter
           </label>
           <Select
             id="admin-category-filter"
+            fullWidth={false}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-auto min-w-[160px]"
+            className="min-w-[150px]"
           >
             <option value="">All categories</option>
             {EVENT_CATEGORIES.map((cat) => (
@@ -169,9 +170,10 @@ export function AdminEventsPage() {
           </label>
           <Select
             id="admin-sort-filter"
+            fullWidth={false}
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="w-auto min-w-[160px]"
+            className="min-w-[135px]"
           >
             <option value="date_asc">Start date</option>
             <option value="seats_asc">Lowest seats</option>
@@ -192,15 +194,18 @@ export function AdminEventsPage() {
             </Button>
           )}
         </div>
-      </Card>
+      </div>
 
       {!isLoading && !isError && (
-        <p className="text-xs font-medium text-[var(--color-fg-muted)] tabular-nums" aria-live="polite">
+        <p
+          className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg-muted)] tabular-nums"
+          aria-live="polite"
+        >
           Showing {filteredEvents.length} of {data?.events.length ?? 0} active events
         </p>
       )}
 
-      {isLoading && <Skeleton className="h-72 w-full rounded-xl" />}
+      {isLoading && <Skeleton className="h-72 w-full" />}
 
       {isError && (
         <ErrorState
@@ -211,24 +216,23 @@ export function AdminEventsPage() {
       )}
 
       {!isLoading && !isError && filteredEvents.length === 0 && (
-        <p className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-12 text-center text-sm text-[var(--color-fg-muted)] shadow-[var(--shadow-xs)]">
+        <p className="border-y border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-12 text-center text-sm text-[var(--color-fg-muted)]">
           No matching events found.
         </p>
       )}
 
       {!isLoading && !isError && filteredEvents.length > 0 && (
         <>
-          {/* Desktop enterprise table */}
-          <div className="hidden overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] md:block">
+          {/* Enterprise Studio Table (generous title room at 1280px+) */}
+          <div className="hidden overflow-x-auto border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-                  <th className="px-2.5 py-3">Code</th>
-                  <th className="px-2.5 py-3">Event &amp; Venue</th>
-                  <th className="px-2.5 py-3">Start</th>
-                  <th className="px-2.5 py-3">Price</th>
-                  <th className="px-2.5 py-3">Inventory</th>
-                  <th className="px-2.5 py-3">Status</th>
+                <tr className="border-b border-[var(--color-dark-border)] bg-[var(--color-velvet)] text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-champagne)]">
+                  <th className="px-2.5 py-3">Event &amp; Code</th>
+                  <th className="px-2 py-3">Start</th>
+                  <th className="px-2 py-3">Price</th>
+                  <th className="px-2 py-3">Inventory</th>
+                  <th className="px-2 py-3">Status</th>
                   <th className="px-2.5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -243,32 +247,29 @@ export function AdminEventsPage() {
 
                   return (
                     <tr key={evt.id} className="transition-colors hover:bg-[var(--color-bg)]/60">
-                      <td
-                        className="max-w-[125px] truncate whitespace-nowrap px-2.5 py-3 font-mono text-xs font-semibold text-[var(--color-primary)] 2xl:max-w-none"
-                        title={evt.eventCode}
-                      >
-                        {evt.eventCode}
-                      </td>
                       <td className="px-2.5 py-3">
                         <div className="flex items-center gap-2.5">
                           <EventThumb event={evt} />
-                          <div className="max-w-[140px] 2xl:max-w-[220px]">
-                            <p className="truncate font-semibold text-[var(--color-fg)]" title={evt.name}>
+                          <div className="min-w-0 max-w-[175px] xl:max-w-[235px]">
+                            <p className="truncate font-display font-bold text-[var(--color-fg)]" title={evt.name}>
                               {evt.name}
                             </p>
-                            <p className="truncate text-xs text-[var(--color-fg-muted)]" title={evt.venue}>
-                              {CATEGORY_LABELS[evt.category]} • {evt.venue}
+                            <p className="truncate text-xs text-[var(--color-fg-muted)]" title={`${evt.eventCode} · ${evt.venue}`}>
+                              <span className="font-mono font-semibold text-[var(--color-bordeaux)]">
+                                {evt.eventCode}
+                              </span>{" "}
+                              · {CATEGORY_LABELS[evt.category]} · {evt.venue}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-2.5 py-3 text-xs text-[var(--color-fg-muted)]">
+                      <td className="whitespace-nowrap px-2 py-3 text-xs text-[var(--color-fg-muted)]">
                         {formatEventDateTime(evt.startsAt)}
                       </td>
-                      <td className="whitespace-nowrap px-2.5 py-3 font-medium text-[var(--color-fg)] tabular-nums">
+                      <td className="whitespace-nowrap px-2 py-3 font-semibold text-[var(--color-fg)] tabular-nums">
                         {formatInrFromMinor(evt.ticketPriceMinor)}
                       </td>
-                      <td className="w-24 px-2.5 py-3">
+                      <td className="w-20 px-2 py-3">
                         <div className="space-y-1">
                           <span className="block whitespace-nowrap text-xs font-semibold text-[var(--color-fg)] tabular-nums">
                             {evt.availableSeats} / {evt.totalSeats}
@@ -277,11 +278,17 @@ export function AdminEventsPage() {
                             value={reserved}
                             max={evt.totalSeats}
                             label={`${evt.name} seat occupancy`}
-                            tone={state === "SOLD_OUT" ? "danger" : state === "LIMITED" ? "warning" : "primary"}
+                            tone={
+                              state === "SOLD_OUT"
+                                ? "danger"
+                                : state === "LIMITED"
+                                  ? "warning"
+                                  : "bordeaux"
+                            }
                           />
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-2.5 py-3">
+                      <td className="whitespace-nowrap px-2 py-3">
                         <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                       </td>
                       <td className="whitespace-nowrap px-2.5 py-3">
@@ -289,8 +296,8 @@ export function AdminEventsPage() {
                           <Link
                             to={`/events/${evt.id}`}
                             aria-label={`View ${evt.name}`}
-                            title="View public event"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                            title="View public experience"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
@@ -298,7 +305,7 @@ export function AdminEventsPage() {
                             to={`/admin/events/${evt.id}/edit`}
                             aria-label={`Edit ${evt.name}`}
                             title="Edit event"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                           >
                             <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
@@ -309,7 +316,7 @@ export function AdminEventsPage() {
                             onClick={() => setSeatsTarget(evt)}
                             aria-label={`Add seats to ${evt.name}`}
                             title="Add seats"
-                            className="min-h-8 w-8 p-0! 2xl:w-auto 2xl:px-2.5! text-xs"
+                            className="min-h-8 w-8 p-0! text-xs 2xl:w-auto 2xl:px-2.5!"
                           >
                             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span className="hidden 2xl:inline">Seats</span>
@@ -320,7 +327,7 @@ export function AdminEventsPage() {
                             onClick={() => setDeleteTarget(evt)}
                             aria-label={`Delete ${evt.name}`}
                             title="Delete event"
-                            className="min-h-8 w-8 p-0! text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]/50"
+                            className="min-h-8 w-8 p-0! text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
                           >
                             <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           </Button>
@@ -344,10 +351,10 @@ export function AdminEventsPage() {
               return (
                 <article
                   key={evt.id}
-                  className="space-y-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)]"
+                  className="space-y-3 border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone="neutral">{evt.eventCode}</Badge>
+                    <Badge tone="bordeaux">{evt.eventCode}</Badge>
                     <AvailabilityBadge state={state} availableSeats={evt.availableSeats} />
                   </div>
                   <div className="flex items-start gap-3">
@@ -357,7 +364,7 @@ export function AdminEventsPage() {
                         {evt.name}
                       </h2>
                       <p className="text-xs text-[var(--color-fg-muted)]">
-                        {formatEventDateTime(evt.startsAt)} • {evt.venue}
+                        {formatEventDateTime(evt.startsAt)} · {evt.venue}
                       </p>
                     </div>
                   </div>

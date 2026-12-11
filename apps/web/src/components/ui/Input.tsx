@@ -10,20 +10,21 @@ import {
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;
+  fullWidth?: boolean;
 }
 
 const CONTROL_BASE =
-  "w-full min-h-10 rounded-lg border bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-fg-muted)]";
+  "min-h-11 rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-3.5 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-[var(--color-surface-subtle)] disabled:text-[var(--color-fg-muted)]";
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { hasError = false, className = "", ...props },
+  { hasError = false, fullWidth = true, className = "", ...props },
   ref,
 ) {
   return (
     <input
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} ${
+      className={`${fullWidth ? "w-full" : "w-auto"} ${CONTROL_BASE} ${
         hasError
           ? "border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -51,7 +52,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputProps, "type
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
-          className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[var(--color-fg-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-fg-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -76,7 +77,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     <textarea
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} min-h-24 ${
+      className={`w-full ${CONTROL_BASE} min-h-24 ${
         hasError
           ? "border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -88,17 +89,18 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   hasError?: boolean;
+  fullWidth?: boolean;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { hasError = false, className = "", children, ...props },
+  { hasError = false, fullWidth = true, className = "", children, ...props },
   ref,
 ) {
   return (
     <select
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} cursor-pointer ${
+      className={`${fullWidth ? "w-full" : "w-auto"} ${CONTROL_BASE} cursor-pointer ${
         hasError
           ? "border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -126,25 +128,25 @@ export function FieldWrapper({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-0.5">
-        <label htmlFor={id} className="block text-sm font-medium text-[var(--color-fg)]">
+    <div>
+      <div className="mb-1.5 flex items-baseline gap-1">
+        <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg)]">
           {label}
         </label>
         {required && (
-          <span aria-hidden="true" className="text-sm font-medium text-[var(--color-danger)]">
+          <span className="text-xs font-semibold text-[var(--color-danger)]" aria-hidden="true">
             *
           </span>
         )}
       </div>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-[var(--color-fg-muted)]">
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-[var(--color-fg-muted)]">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-err`} role="alert" className="text-xs font-medium text-[var(--color-danger)]">
+        <p id={`${id}-err`} role="alert" className="mt-1.5 text-xs font-medium text-[var(--color-danger-fg)]">
           {error}
         </p>
       )}

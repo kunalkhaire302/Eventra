@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">86.36% </span>
+                <span class="strong">86.79% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>38/44</span>
+                <span class='fraction'>46/53</span>
             </div>
         
             
@@ -269,7 +269,17 @@
 <a name='L193'></a><a href='#L193'>193</a>
 <a name='L194'></a><a href='#L194'>194</a>
 <a name='L195'></a><a href='#L195'>195</a>
-<a name='L196'></a><a href='#L196'>196</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -296,20 +306,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -355,6 +367,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -483,11 +503,13 @@ import {
 export function TicketPass({
   booking,
   variant = "compact",
+  priority = false,
   canCancel,
   onRequestCancel,
 }: {
   booking: BookingRecord;
   variant?: "compact" | "full";
+  priority?: boolean;
   canCancel?: boolean;
   onRequestCancel?: () =&gt; void;
 }) {
@@ -505,21 +527,21 @@ export function TicketPass({
   const isPast = evt ? Date.parse(evt.startsAt) &lt;= Date.now() : <span class="branch-1 cbranch-no" title="branch not covered" >false;</span>
 &nbsp;
   return (
-    &lt;article className="print-ticket overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] transition-shadow duration-150 hover:shadow-[var(--shadow-sm)]"&gt;
+    &lt;article className="print-ticket overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"&gt;
       &lt;div className={variant === "full" ? "flex flex-col" : "flex flex-col lg:flex-row"}&gt;
-        {/* Top / Left Main Ticket Section */}
-        &lt;div className="min-w-0 flex-1"&gt;
-          {/* Midnight Pine Pass Header */}
-          &lt;div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-midnight-pine)] px-5 py-3 text-white"&gt;
+        {/* Signature Velvet Noir Pass Stage */}
+        &lt;div className="min-w-0 flex-1 bg-[var(--color-velvet)] text-[var(--color-dark-fg)]"&gt;
+          {/* Champagne Gold &amp; Bordeaux Top Masthead */}
+          &lt;div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-dark-border)] bg-[var(--color-plum)] px-5 py-3"&gt;
             &lt;div className="flex items-center gap-2.5"&gt;
-              &lt;span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--color-accent-lime)] text-[var(--color-midnight-pine)]"&gt;
+              &lt;span className="flex h-6 w-6 items-center justify-center rounded-[var(--radius-xs)] bg-[var(--color-champagne)] text-[var(--color-velvet)]"&gt;
                 &lt;Ticket className="h-3.5 w-3.5" aria-hidden="true" /&gt;
               &lt;/span&gt;
-              &lt;span className="font-mono text-xs font-bold tracking-wider text-[var(--color-accent-lime)] tabular-nums"&gt;
+              &lt;span className="font-mono text-xs font-bold tracking-wider text-[var(--color-champagne)] tabular-nums"&gt;
                 {booking.bookingReference}
               &lt;/span&gt;
               {evt &amp;&amp; (
-                &lt;span className="hidden rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/90 sm:inline-block"&gt;
+                &lt;span className="hidden border-l border-[var(--color-dark-border)] pl-2.5 text-[11px] font-medium uppercase tracking-wider text-[var(--color-dark-muted)] sm:inline-block"&gt;
                   {CATEGORY_LABELS[evt.category]}
                 &lt;/span&gt;
               )}
@@ -536,15 +558,15 @@ export function TicketPass({
             )}
           &lt;/div&gt;
 &nbsp;
-          {/* Ticket Body */}
-          &lt;div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start"&gt;
+          {/* Main Pass Content */}
+          &lt;div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center"&gt;
             {evt &amp;&amp; (
-              &lt;div className="h-24 w-full shrink-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-midnight-pine)] sm:w-36"&gt;
+              &lt;div className="h-28 w-full shrink-0 overflow-hidden rounded-[var(--radius-xs)] border border-[var(--color-dark-border)] bg-[var(--color-plum)] sm:w-44"&gt;
                 &lt;img
                   src={imgSrc}
                   alt={evt.name}
-                  loading="lazy"
-                  decoding="async"
+                  loading={priority || variant === "full" ? "eager" : <span class="branch-1 cbranch-no" title="branch not covered" >"lazy"}</span>
+                  decoding={priority || variant === "full" ? "sync" : <span class="branch-1 cbranch-no" title="branch not covered" >"async"}</span>
                   width={320}
                   height={180}
                   onError={() =&gt; {
@@ -557,31 +579,38 @@ export function TicketPass({
             )}
 &nbsp;
             &lt;div className="min-w-0 flex-1 space-y-2.5"&gt;
-              &lt;div className="flex flex-wrap items-start justify-between gap-2"&gt;
-                &lt;div&gt;
-                  &lt;h2 className="font-display text-lg font-bold text-[var(--color-fg)] sm:text-xl"&gt;
-                    {evt?.name ?? <span class="branch-1 cbranch-no" title="branch not covered" >"Event booking"}</span>
-                  &lt;/h2&gt;
-                  {evt &amp;&amp; (
-                    &lt;p className="mt-0.5 font-mono text-xs text-[var(--color-fg-muted)]"&gt;
-                      {evt.eventCode}
-                      {evt.deletedAt ? <span class="branch-0 cbranch-no" title="branch not covered" >" • Archived event" : "</span>"}
-                    &lt;/p&gt;
-                  )}
-                &lt;/div&gt;
+              &lt;div&gt;
+                &lt;p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-champagne)]"&gt;
+                  Eventra · Official Entry Pass
+                &lt;/p&gt;
+                &lt;h2 className="mt-1 font-editorial text-xl font-semibold text-[var(--color-dark-fg)] sm:text-2xl"&gt;
+                  {evt?.name ?? <span class="branch-1 cbranch-no" title="branch not covered" >"Event booking"}</span>
+                &lt;/h2&gt;
+                {evt &amp;&amp; (
+                  &lt;p className="mt-0.5 font-mono text-[11px] text-[var(--color-dark-muted)]"&gt;
+                    {evt.eventCode}
+                    {evt.deletedAt ? <span class="branch-0 cbranch-no" title="branch not covered" >" · Archived event" : "</span>"}
+                  &lt;/p&gt;
+                )}
               &lt;/div&gt;
 &nbsp;
               {evt &amp;&amp; (
-                &lt;dl className="grid gap-1.5 text-xs text-[var(--color-fg-muted)] sm:grid-cols-2"&gt;
+                &lt;dl className="grid gap-1.5 border-t border-[var(--color-dark-border)] pt-2.5 text-xs text-[var(--color-dark-muted)] sm:grid-cols-2"&gt;
                   &lt;div className="flex items-center gap-1.5"&gt;
-                    &lt;Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" /&gt;
+                    &lt;Calendar
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-champagne)]"
+                      aria-hidden="true"
+                    /&gt;
                     &lt;dt className="sr-only"&gt;Date and time&lt;/dt&gt;
-                    &lt;dd className="font-medium text-[var(--color-fg)]"&gt;
+                    &lt;dd className="font-medium text-[var(--color-dark-fg)]"&gt;
                       {formatEventDateTime(evt.startsAt)}
                     &lt;/dd&gt;
                   &lt;/div&gt;
                   &lt;div className="flex items-center gap-1.5"&gt;
-                    &lt;MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" /&gt;
+                    &lt;MapPin
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-champagne)]"
+                      aria-hidden="true"
+                    /&gt;
                     &lt;dt className="sr-only"&gt;Venue&lt;/dt&gt;
                     &lt;dd className="truncate" title={evt.venue}&gt;
                       {evt.venue}
@@ -590,9 +619,9 @@ export function TicketPass({
                 &lt;/dl&gt;
               )}
 &nbsp;
-              &lt;p className="text-xs text-[var(--color-fg-muted)]"&gt;
+              &lt;p className="text-[11px] text-[var(--color-dark-muted)]"&gt;
                 Booked {formatEventDateTime(booking.bookedAt)}
-                {booking.cancelledAt ? ` • Cancelled ${formatEventDateTime(booking.cancelledAt)}` : ""}
+                {booking.cancelledAt ? ` · Cancelled ${formatEventDateTime(booking.cancelledAt)}` : ""}
               &lt;/p&gt;
             &lt;/div&gt;
           &lt;/div&gt;
@@ -603,20 +632,21 @@ export function TicketPass({
           aria-hidden="true"
           className={
             variant === "full"
-              ? "ticket-perforation relative h-4 border-y border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]/50"
+              ? "ticket-perforation relative h-5 border-y border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]"
               : "relative border-t border-dashed border-[var(--color-border-strong)] lg:w-px lg:border-l lg:border-t-0"
           }
         /&gt;
 &nbsp;
-        {/* Stub / Price Snapshot &amp; Actions */}
+        {/* Warm Ivory / White Surface Perforated Stub */}
         &lt;div
-          className={`flex flex-col justify-between gap-4 bg-[var(--color-surface-subtle)]/60 p-5 ${
+          className={`flex flex-col justify-between gap-4 bg-[var(--color-surface)] p-5 ${
             variant === "full" ? "sm:flex-row sm:items-center" : "lg:w-64 lg:shrink-0"
           }`}
         &gt;
           &lt;div className="space-y-1"&gt;
-            &lt;p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]"&gt;
-              {booking.tickets} ticket{booking.tickets === 1 ? <span class="branch-0 cbranch-no" title="branch not covered" >"" : "</span>s"} • {formatInrFromMinor(booking.unitPriceMinor)} each
+            &lt;p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]"&gt;
+              {booking.tickets} ticket{booking.tickets === 1 ? "" : "s"} ·{" "}
+              {formatInrFromMinor(booking.unitPriceMinor)} each
             &lt;/p&gt;
             &lt;p className="font-display text-2xl font-extrabold text-[var(--color-fg)] tabular-nums"&gt;
               {formatInrFromMinor(booking.totalPriceMinor)}
@@ -652,7 +682,7 @@ export function TicketPass({
       &lt;/div&gt;
 &nbsp;
       {variant === "full" &amp;&amp; (
-        &lt;div className="border-t border-[var(--color-border)] bg-[var(--color-bg)]/60 px-5 py-2.5 text-[11px] text-[var(--color-fg-muted)]"&gt;
+        &lt;div className="border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-5 py-3 text-[11px] text-[var(--color-fg-muted)]"&gt;
           Reference pass ({booking.bookingReference}) — preserved historical pricing snapshot. No payment gateway or scannable barcode check is required.
         &lt;/div&gt;
       )}
@@ -666,7 +696,7 @@ export function TicketPass({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T11:48:35.551Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

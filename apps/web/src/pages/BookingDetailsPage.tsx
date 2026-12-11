@@ -39,16 +39,22 @@ export function BookingDetailsPage() {
   });
 
   if (isLoading) {
-    return <Skeleton className="h-80 w-full rounded-2xl" />;
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <Skeleton className="h-80 w-full" />
+      </div>
+    );
   }
 
   if (isError || !booking) {
     return (
-      <ErrorState
-        title="Booking unavailable"
-        message={error instanceof Error ? error.message : "Could not locate this booking."}
-        onRetry={() => refetch()}
-      />
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <ErrorState
+          title="Booking unavailable"
+          message={error instanceof Error ? error.message : "Could not locate this booking."}
+          onRetry={() => refetch()}
+        />
+      </div>
     );
   }
 
@@ -58,10 +64,10 @@ export function BookingDetailsPage() {
     Date.parse(booking.event!.startsAt) > Date.now();
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <Breadcrumbs
         items={[
-          { label: "My bookings", to: "/bookings" },
+          { label: "My Passes", to: "/bookings" },
           { label: booking.bookingReference },
         ]}
       />
@@ -69,17 +75,18 @@ export function BookingDetailsPage() {
       <TicketPass
         booking={booking}
         variant="full"
+        priority
         canCancel={canCancel}
         onRequestCancel={() => setCancelOpen(true)}
       />
 
       {booking.event && !booking.event.deletedAt && (
-        <div className="no-print flex justify-between">
+        <div className="no-print flex flex-wrap justify-between gap-3">
           <LinkButton to="/bookings" variant="ghost" size="sm">
-            Back to My Bookings
+            Back to The Vault
           </LinkButton>
           <LinkButton to={`/events/${booking.event.id}`} variant="outline" size="sm">
-            View event page
+            View experience page
           </LinkButton>
         </div>
       )}

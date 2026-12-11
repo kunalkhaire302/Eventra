@@ -181,7 +181,23 @@
 <a name='L105'></a><a href='#L105'>105</a>
 <a name='L106'></a><a href='#L106'>106</a>
 <a name='L107'></a><a href='#L107'>107</a>
-<a name='L108'></a><a href='#L108'>108</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -195,6 +211,22 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -302,42 +334,46 @@ export function ProfilePage() {
   const isAdmin = user.role === "ADMIN";
 &nbsp;
   return (
-    &lt;div className="mx-auto max-w-3xl space-y-6"&gt;
+    &lt;div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6"&gt;
       &lt;PageHeader
-        eyebrow="Identity &amp; Access"
+        editorialTitle
+        eyebrow="The Personal Space · Identity"
         title="Account profile"
-        description="Verified identity metadata and granted workspace permissions for your active session."
+        description="Verified member metadata and active role entitlements for your Eventra session."
       /&gt;
 &nbsp;
-      &lt;section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]"&gt;
-        &lt;div className="flex flex-wrap items-center justify-between gap-4 bg-[var(--color-midnight-pine)] p-6 text-white"&gt;
+      {/* Minimal Velvet Noir Identity Banner */}
+      &lt;section className="overflow-hidden border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)]"&gt;
+        &lt;div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-dark-border)] bg-[var(--color-velvet)] p-6 text-[var(--color-dark-fg)]"&gt;
           &lt;div className="flex items-center gap-4"&gt;
-            &lt;div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-accent-lime)] font-display text-xl font-extrabold text-[var(--color-midnight-pine)]"&gt;
+            &lt;div className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-champagne)]/40 bg-[var(--color-plum)] font-editorial text-2xl font-semibold text-[var(--color-champagne)]"&gt;
               {user.name.slice(0, 1).toUpperCase()}
             &lt;/div&gt;
             &lt;div&gt;
-              &lt;h2 className="font-display text-xl font-bold text-white"&gt;{user.name}&lt;/h2&gt;
-              &lt;p className="text-sm text-white/75"&gt;{user.email}&lt;/p&gt;
+              &lt;h2 className="font-editorial text-2xl font-semibold text-[var(--color-dark-fg)]"&gt;
+                {user.name}
+              &lt;/h2&gt;
+              &lt;p className="text-sm text-[var(--color-dark-muted)]"&gt;{user.email}&lt;/p&gt;
             &lt;/div&gt;
           &lt;/div&gt;
-          &lt;Badge tone={isAdmin ? "lime" : <span class="branch-1 cbranch-no" title="branch not covered" >"primary"}&gt;</span>
+          &lt;Badge tone={isAdmin ? "champagne" : <span class="branch-1 cbranch-no" title="branch not covered" >"plum"}&gt;</span>
             &lt;Shield className="h-3.5 w-3.5" aria-hidden="true" /&gt;
             {user.role}
           &lt;/Badge&gt;
         &lt;/div&gt;
 &nbsp;
-        &lt;div className="space-y-6 p-6"&gt;
-          &lt;dl className="grid gap-4 sm:grid-cols-2"&gt;
-            &lt;div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4"&gt;
-              &lt;dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]"&gt;
-                &lt;Mail className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" /&gt;
+        &lt;div className="divide-y divide-[var(--color-border)] px-6"&gt;
+          &lt;dl className="grid gap-6 py-6 sm:grid-cols-2"&gt;
+            &lt;div&gt;
+              &lt;dt className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg-muted)]"&gt;
+                &lt;Mail className="h-3.5 w-3.5 text-[var(--color-bordeaux)]" aria-hidden="true" /&gt;
                 Normalized Email
               &lt;/dt&gt;
               &lt;dd className="mt-1.5 text-sm font-semibold text-[var(--color-fg)]"&gt;{user.email}&lt;/dd&gt;
             &lt;/div&gt;
-            &lt;div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4"&gt;
-              &lt;dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]"&gt;
-                &lt;UserCheck className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" /&gt;
+            &lt;div&gt;
+              &lt;dt className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg-muted)]"&gt;
+                &lt;UserCheck className="h-3.5 w-3.5 text-[var(--color-bordeaux)]" aria-hidden="true" /&gt;
                 Member Since
               &lt;/dt&gt;
               &lt;dd className="mt-1.5 text-sm font-semibold text-[var(--color-fg)]"&gt;
@@ -346,47 +382,59 @@ export function ProfilePage() {
             &lt;/div&gt;
           &lt;/dl&gt;
 &nbsp;
-          &lt;div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/50 p-4"&gt;
-            &lt;h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]"&gt;
-              Granted Access Capabilities
+          &lt;div className="py-6"&gt;
+            &lt;h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg-muted)]"&gt;
+              Verified Session Capabilities
             &lt;/h3&gt;
-            &lt;ul className="mt-3 grid gap-2 text-sm text-[var(--color-fg)] sm:grid-cols-2"&gt;
-              &lt;li className="flex items-center gap-2"&gt;
-                &lt;CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden="true" /&gt;
-                &lt;span&gt;Browse &amp;amp; search upcoming events&lt;/span&gt;
+            &lt;ul className="mt-3 grid gap-2.5 text-sm text-[var(--color-fg)] sm:grid-cols-2"&gt;
+              &lt;li className="flex items-center gap-2.5"&gt;
+                &lt;CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[var(--color-success)]"
+                  aria-hidden="true"
+                /&gt;
+                &lt;span&gt;Browse &amp;amp; search upcoming experiences&lt;/span&gt;
               &lt;/li&gt;
-              &lt;li className="flex items-center gap-2"&gt;
-                &lt;CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden="true" /&gt;
-                &lt;span&gt;Reserve &amp;amp; cancel owned bookings&lt;/span&gt;
+              &lt;li className="flex items-center gap-2.5"&gt;
+                &lt;CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[var(--color-success)]"
+                  aria-hidden="true"
+                /&gt;
+                &lt;span&gt;Reserve &amp;amp; cancel owned passes&lt;/span&gt;
               &lt;/li&gt;
               {isAdmin &amp;&amp; (
                 &lt;&gt;
-                  &lt;li className="flex items-center gap-2"&gt;
-                    &lt;CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" /&gt;
+                  &lt;li className="flex items-center gap-2.5"&gt;
+                    &lt;CheckCircle2
+                      className="h-4 w-4 shrink-0 text-[var(--color-bordeaux)]"
+                      aria-hidden="true"
+                    /&gt;
                     &lt;span&gt;Create, edit &amp;amp; soft-delete events&lt;/span&gt;
                   &lt;/li&gt;
-                  &lt;li className="flex items-center gap-2"&gt;
-                    &lt;CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" /&gt;
-                    &lt;span&gt;Add seat capacity &amp;amp; monitor inventory&lt;/span&gt;
+                  &lt;li className="flex items-center gap-2.5"&gt;
+                    &lt;CheckCircle2
+                      className="h-4 w-4 shrink-0 text-[var(--color-bordeaux)]"
+                      aria-hidden="true"
+                    /&gt;
+                    &lt;span&gt;Add capacity &amp;amp; monitor inventory&lt;/span&gt;
                   &lt;/li&gt;
                 &lt;/&gt;
               )}
             &lt;/ul&gt;
           &lt;/div&gt;
 &nbsp;
-          &lt;div className="flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-5"&gt;
+          &lt;div className="flex flex-wrap gap-3 py-5"&gt;
             &lt;LinkButton to="/events" variant="outline" size="sm"&gt;
               &lt;Calendar className="h-4 w-4" aria-hidden="true" /&gt;
-              Explore events
+              Discover experiences
             &lt;/LinkButton&gt;
             &lt;LinkButton to="/bookings" variant="outline" size="sm"&gt;
               &lt;Ticket className="h-4 w-4" aria-hidden="true" /&gt;
-              My bookings
+              My Passes
             &lt;/LinkButton&gt;
             {isAdmin &amp;&amp; (
-              &lt;LinkButton to="/admin" variant="midnight" size="sm"&gt;
+              &lt;LinkButton to="/admin" variant="primary" size="sm"&gt;
                 &lt;Shield className="h-4 w-4" aria-hidden="true" /&gt;
-                Open Admin Console
+                Open Eventra Studio
               &lt;/LinkButton&gt;
             )}
           &lt;/div&gt;
@@ -402,7 +450,7 @@ export function ProfilePage() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T11:48:35.551Z
             </div>
         <script src="../prettify.js"></script>
         <script>

@@ -1,4 +1,3 @@
-import { CheckCircle2, Lock, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { EventraLogo } from "../../components/layout/AppHeader.js";
 import { AUTH_EDITORIAL_IMAGE, AUTH_EDITORIAL_SRCSET } from "../../lib/eventImages.js";
@@ -16,98 +15,83 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] lg:grid lg:grid-cols-12">
-      {/* Desktop editorial Midnight Pine photographic panel */}
+      {/* Desktop editorial Velvet Noir photographic wing */}
       <aside
-        aria-label="Eventra platform highlights"
-        className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-midnight-pine)] p-10 text-white lg:col-span-5 lg:flex xl:p-14"
+        aria-label="Eventra editorial introduction"
+        className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-velvet)] p-12 text-[var(--color-dark-fg)] lg:col-span-7 lg:flex xl:p-16"
       >
         <img
           src={AUTH_EDITORIAL_IMAGE}
           srcSet={AUTH_EDITORIAL_SRCSET}
-          sizes="(min-width: 1024px) 42vw, 0px"
+          sizes="(min-width: 1024px) 58vw, 0px"
           alt=""
           aria-hidden="true"
           width={1600}
           height={1200}
           loading="eager"
           decoding="async"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-65"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#102B25]/88 via-[#102B25]/75 to-[#0B1E1A]/90"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#151218] via-[#151218]/65 to-[#151218]/80"
         />
 
-        <div className="relative">
+        <div className="relative flex items-center justify-between border-b border-[var(--color-dark-border)]/70 pb-5">
+          <EventraLogo tone="light" showTagline />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-champagne)]">
+            Edition 03 · Velvet Noir
+          </span>
+        </div>
+
+        <div className="relative my-auto max-w-xl space-y-6 py-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-champagne)]">
+            Moments worth living
+          </p>
+
+          <h2 className="font-editorial text-5xl font-semibold leading-[1.04] tracking-tight text-[var(--color-dark-fg)] xl:text-6xl">
+            Life happens outside the{" "}
+            <em className="italic text-[var(--color-champagne)]">ordinary.</em>
+          </h2>
+
+          <p className="max-w-md text-sm leading-relaxed text-[var(--color-dark-muted)] xl:text-base">
+            Experience more. Remember everything. Real-time seat allocations, preserved ticket pricing, and signature passes.
+          </p>
+        </div>
+
+        <div className="relative flex items-center justify-between border-t border-[var(--color-dark-border)]/70 pt-5 text-xs text-[var(--color-dark-muted)]">
+          <span>Eventra — Beyond the Ticket</span>
+          <span className="text-[var(--color-champagne)]">Concerts · Theatre · Ideas · Sport</span>
+        </div>
+      </aside>
+
+      {/* Open Warm Ivory entrance column (no box-inside-box card) */}
+      <main className="flex min-h-screen flex-col justify-between bg-[var(--color-bg)] lg:col-span-5">
+        <div className="border-b border-[var(--color-dark-border)] bg-[var(--color-velvet)] px-5 py-4 text-[var(--color-dark-fg)] lg:hidden">
           <EventraLogo tone="light" showTagline />
         </div>
 
-        <div className="relative my-auto space-y-6 py-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-lime)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-midnight-pine)]">
-            <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-            Atomic Ticketing
-          </span>
-
-          <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
-            Discover experiences. Book with confidence.
-          </h2>
-
-          <p className="max-w-md text-sm leading-relaxed text-white/80">
-            Reserve concerts, conferences, theatre, workshops, and sporting events with real-time seat inventory and guaranteed price-snapshot tickets.
-          </p>
-
-          <ul className="space-y-3 pt-2 text-sm text-white/90">
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent-lime)]"
-                aria-hidden="true"
-              />
-              <span>Instant digital passes with verified booking references</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent-lime)]"
-                aria-hidden="true"
-              />
-              <span>Atomic seat reservations engineered against overbooking</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Lock
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent-lime)]"
-                aria-hidden="true"
-              />
-              <span>HTTP-only session protection and self-service cancellation before start</span>
-            </li>
-          </ul>
-        </div>
-
-        <p className="relative text-xs text-white/60">
-          Eventra • Edge-powered ticketing on Cloudflare Workers &amp; D1
-        </p>
-      </aside>
-
-      {/* Main focused form column */}
-      <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
-        <div className="w-full max-w-md space-y-6">
-          <div className="flex flex-col items-center text-center lg:hidden">
-            <EventraLogo showTagline />
-            <p className="mt-2 text-xs text-[var(--color-fg-muted)]">
-              Discover experiences. Book with confidence.
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-10 sm:px-8 lg:px-10">
+          <div className="border-b border-[var(--color-border-strong)] pb-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-bordeaux)]">
+              Member Entrance
             </p>
-          </div>
-
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-sm)] sm:p-8">
-            <h1 className="font-display text-2xl font-extrabold text-[var(--color-fg)]">
+            <h1 className="mt-2 font-editorial text-3xl font-semibold text-[var(--color-fg)] sm:text-4xl">
               {title}
             </h1>
-            <p className="mt-1.5 text-sm text-[var(--color-fg-muted)]">{subtitle}</p>
+            <p className="mt-2 text-sm text-[var(--color-fg-muted)]">{subtitle}</p>
+          </div>
 
-            <div className="mt-6">{children}</div>
+          <div className="pt-6">{children}</div>
 
-            <div className="mt-6 border-t border-[var(--color-border)] pt-5 text-center text-sm text-[var(--color-fg-muted)]">
-              {footer}
-            </div>
-          </section>
+          <div className="mt-8 border-t border-[var(--color-border)] pt-5 text-sm text-[var(--color-fg-muted)]">
+            {footer}
+          </div>
+        </div>
+
+        <div className="hidden border-t border-[var(--color-border)] px-10 py-4 text-[11px] text-[var(--color-fg-muted)] lg:flex lg:justify-between">
+          <span>Atomic reservations</span>
+          <span>Price-locked digital passes</span>
         </div>
       </main>
     </div>

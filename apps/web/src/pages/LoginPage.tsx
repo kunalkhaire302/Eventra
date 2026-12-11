@@ -54,13 +54,13 @@ export function LoginPage() {
   return (
     <AuthShell
       title="Sign in to Eventra"
-      subtitle="Access upcoming events, digital ticket passes, and booking management."
+      subtitle="Enter your credentials to explore curated experiences and open your personal pass vault."
       footer={
         <p>
           New to Eventra?{" "}
           <Link
             to="/register"
-            className="font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            className="font-semibold text-[var(--color-bordeaux)] underline underline-offset-4 hover:text-[var(--color-bordeaux-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           >
             Create an account
           </Link>
@@ -70,7 +70,7 @@ export function LoginPage() {
       {serverError && (
         <div
           role="alert"
-          className="mb-5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[#991B1B]"
+          className="mb-5 rounded-[var(--radius-md)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-danger-fg)]"
         >
           {serverError}
         </div>
@@ -100,7 +100,7 @@ export function LoginPage() {
           />
         </FieldWrapper>
 
-        <Button type="submit" size="lg" isLoading={isSubmitting} className="mt-2 w-full">
+        <Button type="submit" size="lg" variant="primary" isLoading={isSubmitting} className="mt-2 w-full">
           Sign in
         </Button>
       </form>

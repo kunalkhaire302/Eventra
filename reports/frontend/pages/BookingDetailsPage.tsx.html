@@ -171,7 +171,14 @@
 <a name='L95'></a><a href='#L95'>95</a>
 <a name='L96'></a><a href='#L96'>96</a>
 <a name='L97'></a><a href='#L97'>97</a>
-<a name='L98'></a><a href='#L98'>98</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -215,12 +222,18 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -231,6 +244,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -309,16 +323,22 @@ export function BookingDetailsPage() {
   });
 &nbsp;
   if (isLoading) {
-    return &lt;Skeleton className="h-80 w-full rounded-2xl" /&gt;;
+    return (
+      &lt;div className="mx-auto max-w-3xl px-4 py-8 sm:px-6"&gt;
+        &lt;Skeleton className="h-80 w-full" /&gt;
+      &lt;/div&gt;
+    );
   }
 &nbsp;
   <span class="missing-if-branch" title="if path not taken" >I</span>if (isError || !booking) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
-      &lt;ErrorState
-        title="Booking unavailable"
-        message={error instanceof Error ? error.message : "Could not locate this booking."}
-<span class="fstat-no" title="function not covered" >        onRetry={() =&gt; <span class="cstat-no" title="statement not covered" >r</span>efetch()}</span>
-      /&gt;
+      &lt;div className="mx-auto max-w-3xl px-4 py-8 sm:px-6"&gt;
+        &lt;ErrorState
+          title="Booking unavailable"
+          message={error instanceof Error ? error.message : "Could not locate this booking."}
+<span class="fstat-no" title="function not covered" >          onRetry={() =&gt; <span class="cstat-no" title="statement not covered" >r</span>efetch()}</span>
+        /&gt;
+      &lt;/div&gt;
     );
   }
 &nbsp;
@@ -328,10 +348,10 @@ export function BookingDetailsPage() {
     Date.parse(booking.event!.startsAt) &gt; Date.now();
 &nbsp;
   return (
-    &lt;div className="mx-auto max-w-2xl space-y-6"&gt;
+    &lt;div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6"&gt;
       &lt;Breadcrumbs
         items={[
-          { label: "My bookings", to: "/bookings" },
+          { label: "My Passes", to: "/bookings" },
           { label: booking.bookingReference },
         ]}
       /&gt;
@@ -339,17 +359,18 @@ export function BookingDetailsPage() {
       &lt;TicketPass
         booking={booking}
         variant="full"
+        priority
         canCancel={canCancel}
 <span class="fstat-no" title="function not covered" >        onRequestCancel={() =&gt; <span class="cstat-no" title="statement not covered" >s</span>etCancelOpen(true)}</span>
       /&gt;
 &nbsp;
       {booking.event &amp;&amp; !booking.event.deletedAt &amp;&amp; (
-        &lt;div className="no-print flex justify-between"&gt;
+        &lt;div className="no-print flex flex-wrap justify-between gap-3"&gt;
           &lt;LinkButton to="/bookings" variant="ghost" size="sm"&gt;
-            Back to My Bookings
+            Back to The Vault
           &lt;/LinkButton&gt;
           &lt;LinkButton to={`/events/${booking.event.id}`} variant="outline" size="sm"&gt;
-            View event page
+            View experience page
           &lt;/LinkButton&gt;
         &lt;/div&gt;
       )}
@@ -372,7 +393,7 @@ export function BookingDetailsPage() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T11:48:35.551Z
             </div>
         <script src="../prettify.js"></script>
         <script>

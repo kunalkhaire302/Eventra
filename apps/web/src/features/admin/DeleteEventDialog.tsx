@@ -52,11 +52,11 @@ export function DeleteEventDialog({
     >
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-[var(--color-fg-muted)]">
-          Events with confirmed bookings cannot be deleted so customer reservation history remains intact. Eligible events are soft-deleted and removed from public discovery.
+          Eligibility policy: Events with confirmed reservations cannot be deleted so customer price snapshots remain intact. Eligible unbooked events are soft-deleted from public discovery.
         </p>
 
         {confirmedCount > 0 && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)]/70 px-3.5 py-3 text-xs text-[#92400E]">
+          <div className="flex items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] px-3.5 py-3 text-xs text-[var(--color-warning-fg)]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               This event currently has {confirmedCount} confirmed ticket
@@ -68,18 +68,14 @@ export function DeleteEventDialog({
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[#991B1B]"
+            className="rounded-[var(--radius-md)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-danger-fg)]"
           >
             {errorMsg}
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            variant="outline"
-            disabled={submitting}
-            onClick={() => onOpenChange(false)}
-          >
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          <Button variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
             Keep event
           </Button>
           <Button variant="danger" isLoading={submitting} onClick={handleDelete}>

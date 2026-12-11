@@ -107,9 +107,9 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.getByLabel("Password", { exact: true }).fill("CustomerPass123");
     await page.getByRole("button", { name: "Create account" }).click();
 
-    // 2. Event discovery page
+    // 2. Event discovery page (The Experience Edit)
     await expect(page).toHaveURL(/\/events/);
-    await expect(page.getByRole("heading", { name: "Find your next experience." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Life happens outside the/i })).toBeVisible();
     await expect(page.getByText("India Edge & Cloud Systems Summit")).toBeVisible();
     await snap(page, "03-event-discovery.png");
 
@@ -117,6 +117,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     await page.getByRole("button", { name: /E2E Customer/i }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole("heading", { name: "Sign in to Eventra" })).toBeVisible();
     await snap(page, "01-login.png");
 
     await page.getByLabel("Email address").fill(uniqueEmail);
@@ -176,6 +177,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     const beforeSeats = Number(invMatch?.[1] ?? 80);
     const totalSeats = Number(invMatch?.[2] ?? 80);
     expect(beforeSeats).toBeGreaterThanOrEqual(2);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await snap(page, "05-event-details.png");
 
     // 6. Choose quantity = 2
@@ -192,6 +194,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     // 8. My Bookings + Full Digital Ticket Pass + Profile + Cancel dialog
     await page.getByRole("link", { name: "View My Bookings" }).click();
     await expect(page).toHaveURL(/\/bookings/);
+    await expect(page.getByRole("heading", { name: "My bookings" })).toBeVisible();
     await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
     await snap(page, "08-my-bookings.png");
 
@@ -207,6 +210,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
 
     // Return to My Bookings to verify artwork & cancellation flow
     await page.goto("/bookings");
+    await expect(page.getByRole("heading", { name: "My bookings" })).toBeVisible();
     await expect(page.getByText("Monsoon Acoustic Sessions Live")).toBeVisible();
 
     // Verify rendered event artwork loads cleanly without broken images
@@ -246,9 +250,10 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     expect(overflow).toBe(false);
 
     await page.goto("/events");
-    await expect(page.getByRole("heading", { name: "Find your next experience." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Life happens outside the/i })).toBeVisible();
     await expect(page.getByText("India Edge & Cloud Systems Summit")).toBeVisible();
     await page.setViewportSize({ width: 375, height: 812 });
+    await expect(page.getByRole("navigation", { name: "Mobile quick dock" })).toBeVisible();
     await snap(page, "15-mobile-discovery.png");
     for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 });
@@ -323,7 +328,7 @@ test.describe("Eventra End-to-End Customer, Admin & Security Flows", () => {
     // Add seats
     await row.getByRole("button", { name: /^Add seats to / }).click();
     await expect(page.getByRole("heading", { name: "Add seat inventory" })).toBeVisible();
-    await page.getByLabel("Seats to add").fill("20");
+    await page.getByLabel("Additional seats").fill("20");
     await snap(page, "14-admin-add-seats.png");
     await page.getByRole("button", { name: "Add seats" }).click();
     await expect(row.getByText("60 / 60")).toBeVisible();

@@ -1,58 +1,75 @@
 @import "tailwindcss";
 
 :root {
-  /* Midnight Botanical — Brand & Surface Palette */
-  --color-midnight-pine: #102B25;
-  --color-primary: #22634D;
-  --color-primary-hover: #194D3B;
-  --color-accent-lime: #D9F36A;
-  --color-bg: #F7F7F2;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F2F5F2;
-  --color-sage-soft: #DDE9E2;
-  --color-border: #E1E7E3;
-  --color-border-strong: #C6D3CC;
+  /* Velvet Noir — Core Brand & Surface Palette */
+  --color-velvet: #151218;
+  --color-plum: #35232E;
+  --color-bordeaux: #512B40;
+  --color-bordeaux-hover: #402031;
+  --color-champagne: #D7B98E;
+  --color-champagne-hover: #E4CBA8;
+  --color-mauve: #B99BAA;
+  --color-ivory: #F6F1EA;
+  --color-ivory-muted: #EFE8DE;
+  --color-white-surface: #FFFCF8;
 
-  /* Typography & Ink (verified WCAG AA >= 4.5:1) */
-  --color-fg: #14251F;
-  --color-fg-muted: #56635E;
-  --color-success: #15803D;
-  --color-success-bg: #DCFCE7;
-  --color-success-border: #BBF7D0;
-  --color-warning: #B45309;
-  --color-warning-bg: #FEF3C7;
-  --color-warning-border: #FDE68A;
-  --color-danger: #B91C1C;
-  --color-danger-bg: #FEE2E2;
-  --color-danger-border: #FECACA;
+  /* Semantic Light Application Tokens */
+  --color-bg: var(--color-ivory);
+  --color-surface: var(--color-white-surface);
+  --color-surface-subtle: var(--color-ivory-muted);
+  --color-primary: var(--color-bordeaux);
+  --color-primary-hover: var(--color-bordeaux-hover);
+  --color-accent: var(--color-champagne);
+  --color-accent-hover: var(--color-champagne-hover);
+  --color-border: #DED5D8;
+  --color-border-strong: #C6B9BF;
 
-  /* Backward-compatible semantic aliases */
-  --background: var(--color-bg);
-  --surface: var(--color-surface);
-  --primary: var(--color-primary);
-  --primary-hover: var(--color-primary-hover);
-  --foreground: var(--color-fg);
-  --muted-foreground: var(--color-fg-muted);
-  --border: var(--color-border);
-  --success: var(--color-success);
-  --warning: var(--color-warning);
-  --danger: var(--color-danger);
+  /* Dark Editorial Stage Tokens */
+  --color-dark-bg: var(--color-velvet);
+  --color-dark-elevated: var(--color-plum);
+  --color-dark-fg: #F6F1EA;
+  --color-dark-muted: #C6B4B9;
+  --color-dark-border: #46343F;
 
-  /* Radii, Elevation & Motion */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --shadow-xs: 0 1px 2px 0 rgb(16 43 37 / 0.04);
-  --shadow-sm: 0 1px 3px 0 rgb(16 43 37 / 0.06), 0 1px 2px -1px rgb(16 43 37 / 0.04);
-  --shadow-md: 0 10px 24px -6px rgb(16 43 37 / 0.09), 0 4px 8px -4px rgb(16 43 37 / 0.05);
-  --shadow-dialog: 0 24px 48px -12px rgb(16 43 37 / 0.22);
-  --duration-fast: 150ms;
-  --duration-base: 200ms;
+  /* Verified WCAG 2.2 AA+ Typography & Semantic Status */
+  --color-fg: #211A20;
+  --color-fg-muted: #6D6068;
+  --color-success: #23734D;
+  --color-success-fg: #1A5C3D;
+  --color-success-bg: #ECFDF5;
+  --color-success-border: #A7F3D0;
+  --color-warning: #9A5B17;
+  --color-warning-fg: #7C470E;
+  --color-warning-bg: #FEF6E8;
+  --color-warning-border: #F5D59E;
+  --color-danger: #B4233A;
+  --color-danger-fg: #941B2F;
+  --color-danger-bg: #FDF2F4;
+  --color-danger-border: #F5C2CB;
+  --color-info: var(--color-bordeaux);
+
+  /* Chart / Inventory Series */
+  --color-chart-primary: var(--color-bordeaux);
+  --color-chart-secondary: var(--color-mauve);
+  --color-chart-accent: var(--color-champagne);
+
+  /* Architectural Geometry, Elevation & Motion */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --shadow-xs: 0 1px 2px 0 rgb(21 18 24 / 0.04);
+  --shadow-sm: 0 4px 12px -2px rgb(21 18 24 / 0.06), 0 1px 3px -1px rgb(21 18 24 / 0.04);
+  --shadow-md: 0 14px 32px -8px rgb(21 18 24 / 0.12), 0 4px 10px -4px rgb(21 18 24 / 0.06);
+  --shadow-dialog: 0 28px 56px -12px rgb(21 18 24 / 0.34);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 340ms;
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Z-index layers */
+  /* Layering Scale */
   --z-sticky: 20;
+  --z-dock: 35;
   --z-header: 40;
   --z-overlay: 50;
 }
@@ -69,12 +86,17 @@
     background-color: var(--color-bg);
     color: var(--color-fg);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.02em;
+  }
+
+  .font-editorial {
+    font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+    letter-spacing: -0.02em;
+    text-rendering: optimizeLegibility;
   }
 
   .tabular-nums {
@@ -88,27 +110,48 @@
   top: 0.75rem;
   z-index: 60;
   border-radius: var(--radius-md);
-  background-color: var(--color-midnight-pine);
-  color: #ffffff;
+  background-color: var(--color-velvet);
+  color: var(--color-dark-fg);
   padding: 0.625rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
+  border: 1px solid var(--color-champagne);
 }
 
 .skip-link:focus {
   left: 0.75rem;
-  outline: 2px solid var(--color-accent-lime);
+  outline: 2px solid var(--color-champagne);
   outline-offset: 2px;
 }
 
 .ticket-perforation {
-  background-image: radial-gradient(circle at 0 50%, var(--color-bg) 8px, transparent 8.5px),
-    radial-gradient(circle at 100% 50%, var(--color-bg) 8px, transparent 8.5px);
+  background-image:
+    radial-gradient(circle at 0 50%, var(--color-bg) 9px, transparent 9.5px),
+    radial-gradient(circle at 100% 50%, var(--color-bg) 9px, transparent 9.5px);
+}
+
+@keyframes vnFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vn-reveal {
+  animation: vnFadeUp var(--duration-base) var(--ease-standard) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .vn-reveal {
+    animation: none;
   }
 
   *, *::before, *::after {
@@ -123,18 +166,27 @@
   header,
   footer,
   aside,
+  nav,
   .no-print {
     display: none !important;
   }
 
   body {
     background: #ffffff !important;
-    color: #14251f !important;
+    color: #211a20 !important;
   }
 
   .print-ticket {
     box-shadow: none !important;
-    border: 1.5px solid #14251f !important;
+    border: 1.5px solid #211a20 !important;
+    background: #ffffff !important;
+    color: #211a20 !important;
     break-inside: avoid;
+  }
+
+  .print-ticket * {
+    color: #211a20 !important;
+    background-color: transparent !important;
+    border-color: #211a20 !important;
   }
 }

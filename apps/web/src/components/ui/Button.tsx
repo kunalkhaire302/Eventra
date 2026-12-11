@@ -2,30 +2,37 @@ import { Loader2 } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 
-export type ButtonVariant = "primary" | "midnight" | "lime" | "secondary" | "outline" | "danger" | "ghost";
+export type ButtonVariant =
+  | "primary"
+  | "velvet"
+  | "champagne"
+  | "secondary"
+  | "outline"
+  | "danger"
+  | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
-  midnight:
-    "bg-[var(--color-midnight-pine)] text-white hover:bg-[#173D35] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
-  lime:
-    "bg-[var(--color-accent-lime)] text-[var(--color-midnight-pine)] hover:bg-[#CBE857] font-semibold disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+    "bg-[var(--color-bordeaux)] text-[var(--color-white-surface)] hover:bg-[var(--color-bordeaux-hover)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+  velvet:
+    "bg-[var(--color-velvet)] text-[var(--color-dark-fg)] hover:bg-[var(--color-plum)] disabled:opacity-50 border border-[var(--color-dark-border)] shadow-[var(--shadow-xs)]",
+  champagne:
+    "bg-[var(--color-champagne)] text-[var(--color-velvet)] hover:bg-[var(--color-champagne-hover)] font-semibold disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
   secondary:
-    "bg-[var(--color-surface-subtle)] text-[var(--color-fg)] hover:bg-[var(--color-sage-soft)] disabled:opacity-50 border border-[var(--color-border)]",
+    "bg-[var(--color-surface-subtle)] text-[var(--color-fg)] hover:bg-[#E7DDD2] disabled:opacity-50 border border-[var(--color-border)]",
   outline:
-    "bg-[var(--color-surface)] text-[var(--color-fg)] hover:bg-[var(--color-bg)] disabled:opacity-50 border border-[var(--color-border)]",
+    "bg-[var(--color-surface)] text-[var(--color-fg)] hover:bg-[var(--color-surface-subtle)] hover:border-[var(--color-border-strong)] disabled:opacity-50 border border-[var(--color-border)]",
   danger:
-    "bg-[var(--color-danger)] text-white hover:bg-[#991B1B] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
+    "bg-[var(--color-danger)] text-[var(--color-white-surface)] hover:bg-[var(--color-danger-fg)] disabled:opacity-50 border border-transparent shadow-[var(--shadow-xs)]",
   ghost:
     "bg-transparent text-[var(--color-fg)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-50 border border-transparent",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-3 py-1.5 text-sm rounded-lg",
-  md: "min-h-10 px-4 py-2 text-sm rounded-lg",
-  lg: "min-h-11 px-5 py-2.5 text-base rounded-lg",
+  sm: "min-h-9 px-3.5 py-1.5 text-sm rounded-[var(--radius-md)]",
+  md: "min-h-10 px-4 py-2 text-sm rounded-[var(--radius-md)]",
+  lg: "min-h-11 px-5 py-2.5 text-sm font-semibold tracking-wide rounded-[var(--radius-md)]",
 };
 
 const BASE_BUTTON_CLASSES =
@@ -66,7 +73,7 @@ interface LinkButtonProps extends LinkProps {
   className?: string;
 }
 
-/** Accessible single-element navigation control styled cleanly as a Button without nested interactive elements. */
+/** Accessible single-element navigation control styled as a Button without nested interactive elements. */
 export function LinkButton({
   variant = "primary",
   size = "md",
@@ -99,13 +106,13 @@ export function IconButton({
   type = "button",
   ...props
 }: IconButtonProps) {
-  const dims = size === "sm" ? "h-9 w-9 rounded-lg" : "h-10 w-10 rounded-lg";
+  const dim = size === "sm" ? "h-9 w-9" : "h-10 w-10";
   return (
     <button
       type={type}
       aria-label={label}
       title={label}
-      className={`${BASE_BUTTON_CLASSES} ${VARIANT_CLASSES[variant]} ${dims} ${className}`}
+      className={`${BASE_BUTTON_CLASSES} ${VARIANT_CLASSES[variant]} ${dim} rounded-[var(--radius-md)] ${className}`}
       {...props}
     >
       {children}

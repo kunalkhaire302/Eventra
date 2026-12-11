@@ -47,19 +47,19 @@ export function CancelBookingDialog({
         }
       }}
       title="Cancel ticket reservation?"
-      description="Cancelling marks this reservation as cancelled and restores seats to available inventory."
+      description="Cancelling marks this reservation as cancelled and returns seats to available inventory."
     >
       <div className="space-y-4">
-        <dl className="space-y-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm">
+        <dl className="space-y-2.5 border-y border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3.5 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-[var(--color-fg-muted)]">Event</dt>
+            <dt className="text-[var(--color-fg-muted)]">Selected event</dt>
             <dd className="text-right font-semibold text-[var(--color-fg)]">
               {booking.event?.name ?? "Event"}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[var(--color-fg-muted)]">Booking reference</dt>
-            <dd className="font-mono font-semibold text-[var(--color-fg)] tabular-nums">
+            <dd className="font-mono font-semibold text-[var(--color-bordeaux)] tabular-nums">
               {booking.bookingReference}
             </dd>
           </div>
@@ -70,24 +70,20 @@ export function CancelBookingDialog({
         </dl>
 
         <p className="text-xs leading-relaxed text-[var(--color-fg-muted)]">
-          Cancellation is permitted only for the booking owner prior to event start and cannot be undone. No payment gateway refund applies in assessment mode.
+          Eligibility: Owner-only prior to event start. Once confirmed, this action cannot be undone and the booking reference remains archived in The Vault.
         </p>
 
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)]/60 px-3 py-2 text-sm font-medium text-[#991B1B]"
+            className="rounded-[var(--radius-md)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm font-medium text-[var(--color-danger-fg)]"
           >
             {errorMsg}
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            variant="outline"
-            disabled={submitting}
-            onClick={() => onOpenChange(false)}
-          >
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          <Button variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
             Keep booking
           </Button>
           <Button variant="danger" isLoading={submitting} onClick={handleCancel}>

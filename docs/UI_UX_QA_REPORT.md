@@ -1,95 +1,82 @@
-# Eventra 2.0 — UI/UX Quality Assurance, Accessibility & Performance Report
+# Eventra 3.0 — UI/UX Quality Assurance, Accessibility & Performance Report
 
 **Verification Date:** 2026-12-11  
-**Workspace Target:** Eventra 2.0 (`apps/web`, `apps/api`, `packages/shared`, `e2e`)  
-**Live Staging Verified:** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`; `7/7` HTTP concurrency, `3/3` remote E2E, `47/47` WebP assets served, `D1 invariant_diff = 0`, Lighthouse Perf `98` / A11y `100` on `/login` & Perf `92` / A11y `100` / BP `100` on `/events`)  
-**Live Production Verified:** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`; `16/16` non-destructive smoke & security probes, `47/47` WebP assets HTTP `200` (`2,858,154` bytes), `event_count = 7`, `D1 invariant_diff = 0`, `0` telemetry issues or 5xx errors)
+**Workspace Target:** Eventra 3.0 (`feat/eventra-v3-velvet-noir` — `apps/web`, `apps/api`, `packages/shared`, `e2e`)  
+**Verified Staging Deployment (Eventra 3.0):** `https://eventra-staging.kunalkhaire302.workers.dev` (Version `bc8881b0-52d0-4f1c-92ab-7a34bbea3dde`, `eventra-staging-db`)  
+**Production Baseline (Pre-v3 Release):** `https://eventra.kunalkhaire302.workers.dev` (Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`)
 
 ---
 
-## 1. Automated Verification Results (Post-Final-Edit)
+## 1. Automated Verification Results (Post-Final-Edit on `feat/eventra-v3-velvet-noir`)
 
 | Check | Command | Executed | Passed | Failed | Skipped | Measured Details |
 |---|---|---|---|---|---|---|
 | **ESLint** | `npm run lint` | Workspace | Passed | 0 | 0 | `0` errors, `0` warnings across `apps/`, `packages/`, `e2e/` |
-| **TypeScript Strict + CF Types** | `npm run typecheck` | 3 packages | Passed | 0 | 0 | `cf:types` + `tsc --noEmit` across `@eventra/shared`, `@eventra/api`, `@eventra/web` |
-| **Backend Tests (`workerd` + D1)** | `npm --workspace @eventra/api run test:coverage` | 9 files / 36 tests | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Funcs (`100%` on `auth`, `94.93%` on `bookings`, `98.00%` on `events`) |
-| **Backend Concurrency** | `npm --workspace @eventra/api run test:concurrency` | 1 file / 4 tests | 4 | 0 | 0 | Last-seat 20-request race, multi-ticket 4-seat race, duplicate cancel, mixed overlap (`D1` invariants verified) |
-| **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 11 files / 29 tests | 29 | 0 | 0 | **80.65% Lines**, 79.94% Stmts, 79.41% Branches, 71.64% Funcs (`100%` across core UI primitives, `eventImages`, `AuthShell`, `TicketPass`) |
-| **Production Bundle Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `83` static assets (including `47` responsive `.webp` files totaling `2,791.2 KB`; `index.css` `50.12 kB` / `9.13 kB` gzip; `index.js` `617.98 kB` / `187.22 kB` gzip); Worker total upload `2762.23 KiB` (`527.88 KiB` gzip) |
-| **Remote Staging E2E (`wrangler` Edge)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Verified against live Cloudflare Staging (`7c4ece7e-bfd0-4aed-9527-4379152aa39f`): Customer, Admin, Security, 9 viewports (`320px`–`1920px`), `0` console errors, `16` live screenshots (`39.4s`) |
-| **Remote Staging WebP Assets & Concurrency** | `verify_staging_assets.mjs` & `verify-staging-concurrency.mjs` | 47 assets & 7 races | Passed | 0 | 0 | `47/47` WebP files HTTP `200` (`image/webp`, `2,858,154` bytes served); `7/7` concurrency scenarios passed; D1 `invariant_diff = 0` (`15` events) |
+| **TypeScript Strict + CF Types** | `npm run typecheck` | 4 targets | Passed | 0 | 0 | `cf:types` + `tsc --noEmit` across `@eventra/shared`, `@eventra/api`, `@eventra/web` |
+| **Backend Tests (`workerd` + D1)** | `npm --workspace @eventra/api run test:coverage` | 9 files / 36 tests | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, **100% Funcs** (includes 4 parallel D1 concurrency tests) |
+| **Frontend Tests (React 19 + RTL)** | `npm --workspace @eventra/web run test:coverage` | 12 files / 32 tests | 32 | 0 | 0 | **81.56% Lines**, 80.91% Stmts, 78.84% Branches, 72.69% Functions (`VelvetNoirV3.test.tsx`, `AuditRegressions`, `AccessibilityAndInteractions`, etc.) |
+| **Remote Staging E2E (`eventra-staging`)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 E2E suites | 3 | 0 | 0 | Customer, Admin, Security, Back/Forward URL sync, Printable Pass, `/profile`, Mobile Quick Dock, 9 viewports (`320px`–`1920px`), `0` table overflow, `0` broken images, `0` console errors (`1.1m`) |
+| **Remote Staging WebP Assets & Concurrency** | `verify_staging_assets.mjs` & `BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs` | 47 assets + 7 concurrency scenarios | 54 | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); `7/7` HTTP concurrency checks passed; `eventra-staging-db` (`15` events, `invariant_violations = 0`) |
+| **Production Build Dry Run** | `npm run build` | SPA + Worker | Passed | 0 | 0 | `index.js` `171.00 kB` (`48.68 kB` gzip) + `react-vendor` `249.61 kB` (`79.34 kB` gzip) + `icons` `21.65 kB` (`7.79 kB` gzip) + `AuthShell` `132.74 kB` (`40.13 kB` gzip); `dist/index.html` preloads `Bodoni Moda` (`600`, `500 italic`) + `Inter` (`400`); Worker total `2762.23 KiB` (`527.88 KiB` gzip) |
 
 ---
 
 ## 2. Responsive Verification Matrix
 
-All tested desktop, tablet, and mobile viewports rendered with zero horizontal document overflow (`document.documentElement.scrollWidth <= window.innerWidth === true`) inside Playwright Chromium (`e2e/eventra.spec.ts`):
+All nine viewports rendered with zero horizontal document overflow (`document.documentElement.scrollWidth <= window.innerWidth === true`) inside Playwright Chrome (`e2e/eventra.spec.ts`):
 
 | Viewport Width (px) | Layout Form Factor | Verified Behaviors | Overflow Check |
 |---|---|---|---|
-| `320px` | Ultra-narrow mobile | Single-column discovery grid, wrapping category chips, stacked filters | Passed (`false`) |
-| `375px` | Small mobile (`15-mobile-discovery.png`) | Mobile header menu button, full card widths, readable typography | Passed (`false`) |
-| `390px` | Standard mobile (`16-mobile-booking.png`) | Single-column event details + non-clipped booking summary | Passed (`false`) |
-| `430px` | Large mobile | Comfortable filter & chip wrapping | Passed (`false`) |
-| `768px` | Tablet portrait | Multi-column discovery grid & responsive table breakpoint (`md`) | Passed (`false`) |
-| `1024px` | Tablet landscape / compact laptop | Expanded customer & admin shells | Passed (`false`) |
-| `1280px` | Standard laptop (`01`–`14` screenshots) | Full 7-column Admin table + all 4 action icons fit cleanly (`11-admin-events-table.png`) | Passed (`false`) |
-| `1440px` | Wide desktop | Centered `max-w-7xl` grids & sticky event details/preview cards | Passed (`false`) |
-| `1920px` | Large external monitor | Balanced margins without stretched forms (`max-w` bounded) | Passed (`false`) |
+| `320px` | Ultra-narrow mobile | Stacking hero, Search + Sort/Filters wrap cleanly, `min-w-0` grid cards/rows, bottom quick dock | Passed (`false`) |
+| `375px` | Small mobile (`15-mobile-discovery.png`) | Mobile quick dock visible above fold, side-by-side Sort + Filters, category underline wrapping | Passed (`false`) |
+| `390px` | Standard mobile (`16-mobile-booking.png`) | Single-column Experience Story + non-clipped sticky checkout below | Passed (`false`) |
+| `430px` | Large mobile | Comfortable filter & collection wrapping | Passed (`false`) |
+| `768px` | Tablet portrait | Multi-column discovery & mobile-to-table breakpoint (`md`) | Passed (`false`) |
+| `1024px` | Tablet landscape | Expanded masthead navigation & full Eventra Studio sidebar (`w-60`) | Passed (`false`) |
+| `1280px` | Standard laptop (`01`–`14` screenshots) | Full Studio table + all 4 action icons fit cleanly (`tableOverflow === false` in `11-admin-events-table.png`) | Passed (`false`) |
+| `1440px` | Wide desktop | Centered `max-w-7xl` grids & sticky Live Preview / Checkout rails | Passed (`false`) |
+| `1920px` | Large external monitor | Balanced margins bounded cleanly at `max-w-7xl` | Passed (`false`) |
 
 ---
 
 ## 3. Accessibility Audit Summary (Target: WCAG 2.2 AA)
 
-1. **Contrast Ratios Verified Programmatically**:
-   - Primary ink `#14251F` on `#F7F7F2` warm background: **`14.87:1`** (AAA)
-   - Muted text `#56635E` on `#F7F7F2` / `#FFFFFF`: **`5.85:1` / `6.28:1`** (AA)
-   - White text `#FFFFFF` on Primary Botanical `#22634D`: **`7.09:1`** (AAA)
-   - Electric Lime `#D9F36A` on Midnight Pine `#102B25`: **`12.18:1`** (AAA)
-   - Status accents (`#15803D` `5.02:1`, `#B45309` `5.02:1`, `#B91C1C` `6.47:1`): All exceed `4.5:1` AA normal text threshold.
-2. **Keyboard Navigation & Focus Management**:
-   - Verified `"Skip to main content"` (`href="#main-content"`) receives focus first on `Tab` inside Playwright E2E (`e2e/eventra.spec.ts`).
-   - Verified Radix Dialog Escape dismissal (`CancelBookingDialog`) and focus-visible rings on buttons, inputs, tabs, and category chips (`aria-pressed`).
-   - Eliminated nested interactive `<Link><Button>` elements (`UX-001`) and moved visual required indicators `*` outside `<label>` (`FieldWrapper`) so assistive tech announces exact field names.
-3. **Screen-Reader Semantics**:
-   - `Tabs` expose accurate accessible count labels (`aria-label="Cancelled (1)"`).
-   - Non-color indicators pair icon + text across `AvailabilityBadge` (`Started`, `Sold out`, `Only N left`, `N available`).
-   - `prefers-reduced-motion` media query zeroes transitions cleanly.
+1. **Mathematically Verified Velvet Noir Contrast Ratios:**
+   - Primary Ink `#211A20` on Warm Ivory `#F6F1EA` / White Surface `#FFFCF8`: **`15.15:1` / `16.65:1`** (AAA)
+   - Secondary Ink `#6D6068` on Warm Ivory `#F6F1EA` / White Surface `#FFFCF8`: **`5.30:1` / `5.83:1`** (AA)
+   - White Surface `#FFFCF8` on Deep Bordeaux `#512B40`: **`11.60:1`** (AAA)
+   - Champagne Gold `#D7B98E` on Velvet Black `#151218` (and inverse): **`9.91:1`** (AAA)
+   - Warm Ivory `#F6F1EA` & Muted `#C6B4B9` on Velvet Black `#151218`: **`16.52:1` / `9.39:1`** (AAA)
+   - Status tokens (`#23734D` `5.65:1`, `#9A5B17` `5.29:1`, `#B4233A` `6.33:1` on `#FFFCF8`): All clear `4.5:1` AA normal text threshold.
+2. **Keyboard Navigation & Landmarks:**
+   - Verified `"Skip to main content"` (`#main-content`) receives first focus on `Tab` in Playwright (`e2e/eventra.spec.ts`).
+   - Verified `aria-pressed` on `CategoryChip`, `role="tab"` + accessible counts on `Tabs`, Escape dismissal & focus restoration on Radix `Modal`, and no nested interactive `<a><button>` controls (`UX-001` / `AuditRegressions.test.tsx`).
 
-> **Honesty Note:** Manual screen-reader testing with NVDA/VoiceOver was not executed in this Windows automated container; accessibility claims above reflect verified automated DOM/ARIA assertions, Playwright keyboard tests, programmatic contrast ratios, and manual visual screenshot inspection.
+> **Honesty Note:** Automated checks verify ARIA roles, keyboard Tab/Escape paths, Lighthouse accessibility (`100/100`), contrast math, and visual screenshots; manual screen-reader navigation with NVDA/VoiceOver was not executed inside this automated environment.
 
 ---
 
-## 4. Measured Browser Performance & Live Lighthouse Audits
+## 4. Measured Performance & Lighthouse Audits (Live Cloudflare Staging `bc8881b0`)
 
-Measured directly against live Cloudflare Staging (`https://eventra-staging.kunalkhaire302.workers.dev`) using headless Chrome Lighthouse CLI and Playwright Chromium (`1280×800`) observers:
+Measured against live Cloudflare Workers Staging (`https://eventra-staging.kunalkhaire302.workers.dev`) using Chrome Lighthouse CLI (`--only-categories=performance,accessibility,best-practices`) and Playwright Chromium (`reports/browser-metrics.json`):
 
-| Route / Method | Metric | Measured Result | Target | Status |
-|---|---|---|---|---|
-| `/login` (Lighthouse CLI) | **Performance Score** | **`98 / 100`** | `>= 90` | **Pass** |
-| `/login` (Lighthouse CLI) | **Accessibility Score** | **`100 / 100`** | `>= 95` | **Pass** |
-| `/login` (Lighthouse CLI) | **Best Practices / FCP / LCP / CLS / TBT** | `96 / 100`, `1.0 s`, `1.0 s`, `0`, `180 ms` | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
-| `/events` (Authenticated Lighthouse CLI) | **Performance / Accessibility / Best Practices** | **`92 / 100`**, **`100 / 100`**, **`100 / 100`** | `Perf >= 90`, `A11y >= 95` | **Pass** |
-| `/events` (Authenticated Lighthouse CLI) | **FCP / LCP / CLS / TBT** | `1.1 s`, **`2.5 s`**, **`0.001`**, `260 ms` | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
-| `/events` (Chromium Event Timing / INP Probe) | Category chip click / Max observed interaction | `54 ms` (chip click) / `368 ms` (max auth-nav transition) | Interactive responsiveness | Measured |
-| `/events` (`reports/browser-metrics.json` local & staging) | `LCP` / `CLS` (`wrangler dev` vs Staging Edge) | `796 ms` / `0` (local), `1828 ms` / `0` (remote staging) | `LCP <= 2.5s`, `CLS <= 0.1` | **Pass** |
+| Route / Method | Metric | Measured Result | Environment / Limitations |
+|---|---|---|---|
+| **`/events` (Desktop Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`90 / 100`**, **`100 / 100`**, **`100 / 100`** | Staging edge (`--preset=desktop`, `benchmarkIndex: 940`) |
+| **`/events` (Desktop Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `0.7 s`, **`0.9 s`**, **`10 ms`**, **`0.001`** | Fast first paint & layout stability under single-origin Workers |
+| **`/login` (Mobile Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | **`88 / 100`**, **`100 / 100`**, `96 / 100` | Simulated Slow-4G + 4x CPU (`benchmarkIndex: 864`), pre-warmed lazy auth chunk |
+| **`/login` (Mobile Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `1.1 s`, **`1.1 s`**, `430 ms`, **`0`** | Vite-preloaded `Bodoni Moda` (`600`, `500 italic`) + `Inter` (`400`) `.woff2` |
+| **`/events` (Mobile Lighthouse CLI)** | **Performance / Accessibility / Best Practices** | `73 / 100`, **`100 / 100`**, **`100 / 100`** | Simulated Slow-4G + 4x CPU on throttled host (`benchmarkIndex: 781.5` vs prior `1798` baseline); **`TBT` cut 7x** (`5,140 ms → 720 ms`) |
+| **`/events` (Mobile Lighthouse CLI)** | **FCP / LCP / TBT / CLS** | `1.3 s`, `2.8 s`, `720 ms`, **`0.002`** | `ProtectedRoute` enforces `/api/auth/me` before mounting private discovery DOM |
+| **`/events` (Staging Waterfall & Chrome INP)** | Real load / `/api/auth/me` / `/api/events/search` / Chip INP | `2.1 s` (`0.98–1.12s` warm) / `229 ms` / `177 ms` / **`≤ 32 ms` INP** | Parallel bootstrap prefetch in `main.tsx` eliminated post-mount auth stall |
+| **`/events` (Playwright Observer `reports/browser-metrics.json`)** | `domContentLoaded` / `load` / `FCP` / `LCP` / `CLS` | `504 ms` / `510 ms` / `1,740 ms` / **`1,780 ms`** / **`0.0001`** | Measured against live staging HTTPS in Playwright Chrome (`1280×800`) |
 
-*(Self-hosted `@fontsource/inter` and `@fontsource/manrope` subsets eliminate external font CDN latency, while responsive `srcSet` WebP variants keep layout shifts at `0`.)*
+> **Measurement Limitations:** Host CPU throttling during afternoon runs lowered Chrome's `benchmarkIndex` (`781–940` vs `1,798–2,092` earlier) while running via local TLS proxy (`~470–630 ms` initial TTFB), adding ~4x compounding overhead under Lighthouse's 4x mobile CPU slowdown; additionally, `/events` enforces authenticated `/api/auth/me` validation inside `ProtectedRoute` prior to mounting protected content.
 
 ---
 
-## 5. Before-and-After Screenshot Evidence
+## 5. Archival Screenshot Comparison (`v1 before` · `v2` · `v3 Velvet Noir`)
 
-16 baseline screenshots (`docs/screenshots/before/`) and 16 Eventra 2.0 screenshots (`docs/screenshots/after/` & `docs/screenshots/`) are archived side-by-side:
-
-| Flow | Before (Eventra 1.0) | After (Eventra 2.0) |
-|---|---|---|
-| Login | `docs/screenshots/before/01-login.png` | `docs/screenshots/after/01-login.png` |
-| Event Discovery | `docs/screenshots/before/03-event-discovery.png` | `docs/screenshots/after/03-event-discovery.png` |
-| Event Details | `docs/screenshots/before/05-event-details.png` | `docs/screenshots/after/05-event-details.png` |
-| My Bookings (Digital Pass) | `docs/screenshots/before/08-my-bookings.png` | `docs/screenshots/after/08-my-bookings.png` |
-| Admin Overview | `docs/screenshots/before/10-admin-overview.png` | `docs/screenshots/after/10-admin-overview.png` |
-| Admin Events Table | `docs/screenshots/before/11-admin-events-table.png` | `docs/screenshots/after/11-admin-events-table.png` |
-| Mobile Discovery (`375px`) | `docs/screenshots/before/15-mobile-discovery.png` | `docs/screenshots/after/15-mobile-discovery.png` |
-| Mobile Booking (`390px`) | `docs/screenshots/before/16-mobile-booking.png` | `docs/screenshots/after/16-mobile-booking.png` |
+- Eventra 1.0 Baseline: [`docs/screenshots/before/`](./screenshots/before/)
+- Eventra 2.0 Midnight Botanical Archive: [`docs/screenshots/v2/`](./screenshots/v2/)
+- Eventra 3.0 Velvet Noir (Current & Archived): [`docs/screenshots/`](./screenshots/) and [`docs/screenshots/v3/`](./screenshots/v3/)

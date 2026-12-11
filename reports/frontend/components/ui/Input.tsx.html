@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.93% </span>
+                <span class="strong">92.3% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>31/33</span>
+                <span class='fraction'>36/39</span>
             </div>
         
             
@@ -227,7 +227,10 @@
 <a name='L151'></a><a href='#L151'>151</a>
 <a name='L152'></a><a href='#L152'>152</a>
 <a name='L153'></a><a href='#L153'>153</a>
-<a name='L154'></a><a href='#L154'>154</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -319,6 +322,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -392,20 +396,21 @@ import {
 &nbsp;
 interface InputProps extends InputHTMLAttributes&lt;HTMLInputElement&gt; {
   hasError?: boolean;
+  fullWidth?: boolean;
 }
 &nbsp;
 const CONTROL_BASE =
-  "w-full min-h-10 rounded-lg border bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-[var(--color-bg)] disabled:text-[var(--color-fg-muted)]";
+  "min-h-11 rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-3.5 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-[var(--color-surface-subtle)] disabled:text-[var(--color-fg-muted)]";
 &nbsp;
 export const Input = forwardRef&lt;HTMLInputElement, InputProps&gt;(function Input(
-  { hasError = false, className = "", ...props },
+  { hasError = false, fullWidth = true, className = "", ...props },
   ref,
 ) {
   return (
     &lt;input
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} ${
+      className={`${fullWidth ? "w-full" : <span class="branch-1 cbranch-no" title="branch not covered" >"w-auto"} </span>${CONTROL_BASE} ${
         hasError
           ? "border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -433,7 +438,7 @@ export const PasswordInput = forwardRef&lt;HTMLInputElement, Omit&lt;InputProps,
           onClick={() =&gt; setVisible((v) =&gt; !v)}
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
-          className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[var(--color-fg-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-fg-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
         &gt;
           {visible ? (
             &lt;EyeOff className="h-4 w-4" aria-hidden="true" /&gt;
@@ -458,7 +463,7 @@ export const Textarea = forwardRef&lt;HTMLTextAreaElement, TextareaProps&gt;(fun
     &lt;textarea
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} min-h-24 ${
+      className={`w-full ${CONTROL_BASE} min-h-24 ${
         hasError
           ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"</span>
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -470,17 +475,18 @@ export const Textarea = forwardRef&lt;HTMLTextAreaElement, TextareaProps&gt;(fun
 &nbsp;
 interface SelectProps extends SelectHTMLAttributes&lt;HTMLSelectElement&gt; {
   hasError?: boolean;
+  fullWidth?: boolean;
 }
 &nbsp;
 export const Select = forwardRef&lt;HTMLSelectElement, SelectProps&gt;(function Select(
-  { hasError = false, className = "", children, ...props },
+  { hasError = false, fullWidth = true, className = "", children, ...props },
   ref,
 ) {
   return (
     &lt;select
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${CONTROL_BASE} cursor-pointer ${
+      className={`${fullWidth ? "w-full" : "w-auto"} ${CONTROL_BASE} cursor-pointer ${
         hasError
           ? <span class="branch-0 cbranch-no" title="branch not covered" >"border-[var(--color-danger)] focus-visible:ring-[var(--color-danger)]"</span>
           : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -508,25 +514,25 @@ export function FieldWrapper({
   children: ReactNode;
 }) {
   return (
-    &lt;div className="space-y-1.5"&gt;
-      &lt;div className="flex items-center gap-0.5"&gt;
-        &lt;label htmlFor={id} className="block text-sm font-medium text-[var(--color-fg)]"&gt;
+    &lt;div&gt;
+      &lt;div className="mb-1.5 flex items-baseline gap-1"&gt;
+        &lt;label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-[var(--color-fg)]"&gt;
           {label}
         &lt;/label&gt;
         {required &amp;&amp; (
-          &lt;span aria-hidden="true" className="text-sm font-medium text-[var(--color-danger)]"&gt;
+          &lt;span className="text-xs font-semibold text-[var(--color-danger)]" aria-hidden="true"&gt;
             *
           &lt;/span&gt;
         )}
       &lt;/div&gt;
       {children}
       {hint &amp;&amp; !error &amp;&amp; (
-        &lt;p id={`${id}-hint`} className="text-xs text-[var(--color-fg-muted)]"&gt;
+        &lt;p id={`${id}-hint`} className="mt-1.5 text-xs text-[var(--color-fg-muted)]"&gt;
           {hint}
         &lt;/p&gt;
       )}
       {error &amp;&amp; (
-        &lt;p id={`${id}-err`} role="alert" className="text-xs font-medium text-[var(--color-danger)]"&gt;
+        &lt;p id={`${id}-err`} role="alert" className="mt-1.5 text-xs font-medium text-[var(--color-danger-fg)]"&gt;
           {error}
         &lt;/p&gt;
       )}
@@ -540,7 +546,7 @@ export function FieldWrapper({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-10T21:12:43.758Z
+                at 2026-12-11T11:48:35.551Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

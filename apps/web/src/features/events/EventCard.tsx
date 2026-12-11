@@ -51,7 +51,7 @@ export function EventCard({
     <img
       src={imgSrc}
       srcSet={srcSet}
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
       alt=""
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
@@ -64,9 +64,9 @@ export function EventCard({
   );
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-[var(--shadow-md)]">
+    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xs)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-[var(--shadow-sm)]">
       {previewOnly ? (
-        <div className="relative block aspect-video w-full overflow-hidden bg-[var(--color-midnight-pine)]">
+        <div className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--color-velvet)]">
           {mediaContent}
         </div>
       ) : (
@@ -74,7 +74,7 @@ export function EventCard({
           to={`/events/${event.id}`}
           tabIndex={-1}
           aria-hidden="true"
-          className="relative block aspect-video w-full overflow-hidden bg-[var(--color-midnight-pine)]"
+          className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--color-velvet)]"
         >
           {mediaContent}
         </Link>
@@ -83,20 +83,20 @@ export function EventCard({
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge tone="primary">{CATEGORY_LABELS[event.category]}</Badge>
+            <Badge tone="bordeaux">{CATEGORY_LABELS[event.category]}</Badge>
             <AvailabilityBadge
               state={availabilityState}
               availableSeats={event.availableSeats}
             />
           </div>
 
-          <h2 className="mt-3 font-display text-lg font-bold leading-snug text-[var(--color-fg)]">
+          <h2 className="mt-3 font-editorial text-xl font-semibold leading-snug text-[var(--color-fg)]">
             {previewOnly ? (
               <span>{event.name}</span>
             ) : (
               <Link
                 to={`/events/${event.id}`}
-                className="rounded transition-colors hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                className="rounded-[var(--radius-xs)] transition-colors hover:text-[var(--color-bordeaux)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 {event.name}
               </Link>
@@ -111,14 +111,16 @@ export function EventCard({
             className="sr-only"
           />
 
-          <dl className="mt-3 space-y-1.5 text-xs text-[var(--color-fg-muted)]">
+          <dl className="mt-3.5 space-y-1.5 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-fg-muted)]">
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--color-bordeaux)]" aria-hidden="true" />
               <dt className="sr-only">Date and time</dt>
-              <dd className="font-medium text-[var(--color-fg)]">{formatEventDateTime(event.startsAt)}</dd>
+              <dd className="font-medium text-[var(--color-fg)]">
+                {formatEventDateTime(event.startsAt)}
+              </dd>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-bordeaux)]" aria-hidden="true" />
               <dt className="sr-only">Venue</dt>
               <dd className="truncate" title={event.venue}>
                 {event.venue}
@@ -129,8 +131,8 @@ export function EventCard({
 
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-              Ticket price
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg-muted)]">
+              Admission
             </span>
             <span className="font-display text-lg font-extrabold text-[var(--color-fg)] tabular-nums">
               {event.ticketPriceMinor === 0 ? "Free" : formatInrFromMinor(event.ticketPriceMinor)}
@@ -138,11 +140,20 @@ export function EventCard({
           </div>
 
           {isDisabled || previewOnly ? (
-            <Button disabled={isDisabled} type="button" size="sm" variant={isDisabled ? "secondary" : "midnight"}>
-              {availabilityState === "STARTED" ? "Started" : availabilityState === "SOLD_OUT" ? "Sold out" : "Book tickets"}
+            <Button
+              disabled={isDisabled}
+              type="button"
+              size="sm"
+              variant={isDisabled ? "secondary" : "primary"}
+            >
+              {availabilityState === "STARTED"
+                ? "Started"
+                : availabilityState === "SOLD_OUT"
+                  ? "Sold out"
+                  : "Book tickets"}
             </Button>
           ) : (
-            <LinkButton to={`/events/${event.id}`} size="sm" variant="midnight">
+            <LinkButton to={`/events/${event.id}`} size="sm" variant="primary">
               <span>Book tickets</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </LinkButton>

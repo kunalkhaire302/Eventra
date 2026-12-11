@@ -29,19 +29,28 @@ Ticket booking platforms face critical correctness and security invariants under
 
 ---
 
+### Eventra 3.0 — *Velvet Noir* (`v3.0.0` Staging Verified)
+
+- **Design Identity**: *Eventra — Beyond the Ticket* (Warm Ivory `#F6F1EA`, Velvet Black `#151218`, Deep Bordeaux `#512B40`, Champagne Gold `#D7B98E`, Smoked Plum `#35232E`) paired with `Bodoni Moda` editorial display, `Manrope` structural titles, and `Inter` functional UI (`tabular-nums`).
+- **Editorial Experience Marketplace**: Full-bleed dark editorial opening that auto-condenses to compact search once filters activate, single-row finder, asymmetric 7-category mosaic (`CuratedCollections`), and 3-tier `UpcomingExperiences` (`Featured Next` lead + Feature Pair + `Chronological Programme` ledger).
+- **Digital Vault & Signature Passes**: Perforated Velvet Black + Smoked Plum + Champagne Gold digital passes (`TicketPass`) with eager visible-viewport loading and monochrome `@media print` ticket rendering.
+- **Eventra Studio (`/admin`)**: Velvet Black `w-60` sidebar atelier with hairline Telemetry Strip, Bordeaux/Velvet/Mauve utilization bars, unclipped `1280px` management table, and a 50/50 split-pane **Experience Builder** with live customer preview.
+
+---
+
 ## 2. Product Screenshots
 
-*(Eventra 2.0 Midnight Botanical screenshots captured directly via Playwright against live Cloudflare Staging (`https://eventra-staging.kunalkhaire302.workers.dev`); before/after pairs live under [docs/screenshots/before/](docs/screenshots/before/) and [docs/screenshots/after/](docs/screenshots/after/).)*
+*(Eventra 3.0 Velvet Noir captures from verified Playwright runs live under [docs/screenshots/](docs/screenshots/) and [docs/screenshots/v3/](docs/screenshots/v3/); earlier Eventra 1.0 and 2.0 archives are preserved in [docs/screenshots/before/](docs/screenshots/before/) and [docs/screenshots/v2/](docs/screenshots/v2/). All photographic licenses are documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).)*
 
-| Event Discovery | Event Details & Booking |
+| Event Discovery (`Beyond the Ticket`) | Event Details & Reservation |
 |---|---|
 | ![Event Discovery](docs/screenshots/03-event-discovery.png) | ![Event Details](docs/screenshots/05-event-details.png) |
 
-| My Bookings & Cancellation | Admin Overview & Operations |
+| Signature Digital Pass & Vault | Eventra Studio Overview |
 |---|---|
 | ![My Bookings](docs/screenshots/08-my-bookings.png) | ![Admin Overview](docs/screenshots/10-admin-overview.png) |
 
-| Admin Table & Thumbnails | Mobile Booking (`390px`) |
+| Admin Table & Controls | Mobile Experience (`390px`) |
 |---|---|
 | ![Admin Event Management](docs/screenshots/11-admin-events-table.png) | ![Mobile Booking](docs/screenshots/16-mobile-booking.png) |
 
@@ -52,23 +61,23 @@ All 16 captured Eventra 2.0 UI workflow screenshots live under [docs/screenshots
 ## 3. Implemented Features
 
 ### Customer Portal
-- **Editorial Authentication (`/login`, `/register`)**: Split-screen Midnight Botanical experience with real concert stage photography, `USER` registration (public role escalation blocked), login, `GET /api/auth/me` session restoration, and cookie logout.
-- **Event Discovery & Server-Side Search (`/events`)**: Upcoming non-deleted events with real photography (`320w`/`800w`/`1600w` responsive WebP + 3-tier fallback), debounced search synchronized cleanly with browser Back/Forward history, `aria-pressed` category chips, dismissible active filter chips, date & INR price range validation, availability toggle, deterministic sorting, and pagination (`/api/events/search`).
-- **Transactional Ticket Booking (`/events/:id`)**: Breadcrumbs, high-res cover photography, capacity progress indicator, bounded sticky reservation panel (`lg:max-h-[calc(100dvh-7rem)]`), quantity stepper, dynamic INR total calculation, duplicate-submission locking, real server-generated booking references, and instant inventory refresh.
-- **Digital Ticket Passes & Booking History (`/bookings`, `/bookings/:id`)**: Perforated digital ticket cards (`TicketPass`) with `@media print` support, upcoming/past/cancelled tabs, preserved historical pricing snapshots, and owner-only cancellation dialog restoring seats atomically before event start.
-- **Account Profile (`/profile`)**: Displays authenticated identity metadata and granted RBAC permissions.
+- **The Entrance (`/login`, `/register`)**: Asymmetric 55/45 Velvet Black editorial stage (`AuthShell`) paired with an open Warm Ivory authentication flow, real concert photography, `USER` registration (public role escalation blocked), login, `GET /api/auth/me` session restoration, and cookie logout.
+- **The Experience Edit (`/events`)**: Auto-condensing full-bleed editorial opening, single-row finder, asymmetric 7-category mosaic (`CuratedCollections`), 3-tier curated programme (`UpcomingExperiences` + `EventCard`), `320w`/`800w`/`1600w` responsive WebP photography with 3-tier loop-free fallback, debounced URL-synced Back/Forward search, dismissible active filter chips, date/INR price validation, and pagination (`/api/events/search`).
+- **The Experience Story (`/events/:id`)**: Breadcrumbs, Velvet Black full-bleed cover hero, narrative details, inventory progress bar, bounded sticky Deep Bordeaux reservation rail (`lg:max-h-[calc(100dvh-7rem)]`), quantity stepper, dynamic INR total calculation, duplicate-submission locking, real server-generated booking references, and instant inventory refresh.
+- **The Vault & Signature Passes (`/bookings`, `/bookings/:id`)**: Perforated Velvet Black + Smoked Plum + Champagne Gold digital passes (`TicketPass`) with `@media print` ticket styling, upcoming/past/cancelled tabs, preserved historical pricing snapshots, and owner-only cancellation dialog restoring seats atomically before event start.
+- **The Personal Space (`/profile`)**: Displays authenticated identity metadata and granted RBAC permissions.
 
-### Administrator Portal
-- **Operations Overview (`/admin`)**: Real database-derived KPI cards, upcoming seat occupancy utilization bars, category distribution bars, and low-inventory attention alerts.
-- **Event Management (`/admin/events`)**: Searchable, category-filterable management table with compact event thumbnails, responsive mobile card view, and unified empty/error recovery states.
-- **Create & Edit Events (`/admin/events/new`, `/admin/events/:id/edit`)**: Five-section form with live `<EventCard>` preview, `beforeunload` unsaved-change protection, unique uppercase-normalized `eventCode`, integer INR paise pricing, future start validation, and historical booking price preservation.
+### Administrator Portal (*Eventra Studio*)
+- **Studio Operations (`/admin`)**: Role-specific Velvet Black `w-60` sidebar shell, hairline Telemetry Strip (`KPI` counts), horizontal seat-occupancy utilization bars, category distribution bars, and low-inventory alerts.
+- **Programme Inventory (`/admin/events`)**: Searchable, category-filterable management table with inline single-line filters (`fullWidth={false}`), compact event thumbnails, unclipped `1280px` actions, mobile card list, and unified empty/error recovery states.
+- **Experience Builder (`/admin/events/new`, `/admin/events/:id/edit`)**: Split-pane creation and editing form paired with a dark-surface Velvet Black live customer preview, `beforeunload` unsaved-change protection, unique uppercase-normalized `eventCode`, integer INR paise pricing, future start validation, and historical booking price preservation.
 - **Atomic Seat Additions & Safe Deletion**: Dedicated `AddSeatsDialog` (live capacity preview) and `DeleteEventDialog` (blocks deletion when confirmed bookings exist; otherwise soft-deletes while preserving cancelled history).
 
 ---
 
 ## 4. Technology Stack
 
-- **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React, Radix UI primitives, self-hosted `@fontsource/inter` & `@fontsource/manrope` (Latin subsets)
+- **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React, Radix UI primitives, self-hosted `@fontsource/bodoni-moda`, `@fontsource/manrope`, and `@fontsource/inter` (Latin subsets)
 - **Backend**: Node.js LTS compatibility on Cloudflare Workers (`httpServerHandler` from `cloudflare:node`), Express.js, TypeScript, Zod request validation, `jose` HS256 JWT HTTP-only cookies, Web Crypto `PBKDF2-HMAC-SHA256` (`100,000` iterations + `timingSafeEqual`), structured JSON request logging, OpenAPI 3.1 JSON (`/api/openapi.json`)
 - **Database**: Cloudflare D1 (SQLite engine), Drizzle ORM schema + parameterized D1 SQL, SQLite `CHECK` constraints, `UNIQUE` constraints, and SQL triggers (`0001`–`0005`)
 - **Testing & Tooling**: Vitest + `@cloudflare/vitest-plugin` (`workerd` + local D1), React Testing Library, Playwright, ESLint, Prettier, Wrangler CLI, GitHub Actions
@@ -298,15 +307,14 @@ npm run test:e2e          # End-to-end Playwright suite against local wrangler d
 npm run build             # Build SPA + dry-run Worker bundle
 ```
 
-### Latest Verified Test Results (`2026-12-11` — Eventra 2.0 Production & Staging Verification)
+### Latest Verified Test Results (`2026-12-11` — Eventra 3.0 Velvet Noir Verified on Live Staging)
 - **Backend (`@eventra/api`)**: **36 / 36 passed** across 9 test files (**96.06% lines**, 95.66% stmts, 81.31% branches, 100% functions) inside `workerd` + D1, including 4 parallel D1 concurrency tests.
-- **Frontend (`@eventra/web`)**: **29 / 29 passed** across 11 test files (**80.65% lines**, 79.94% stmts, 79.41% branches, 71.64% functions), including Eventra 2.0 UX regression (`AuditRegressions.test.tsx`), `eventImages.test.ts`, and digital pass / interaction tests (`AccessibilityAndInteractions.test.tsx`).
-- **Playwright E2E (`e2e/eventra.spec.ts`)**: **3 / 3 passed** against both local `wrangler dev` (`19.7s`) and **live Cloudflare Staging** (`https://eventra-staging.kunalkhaire302.workers.dev`, Version `7c4ece7e-bfd0-4aed-9527-4379152aa39f`, `39.4s`), verifying Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `47/47` HTTP `200` WebP assets (`2,858,154` bytes served), all `9` viewports (`320px`–`1920px`), `0` broken images, and `0` unexpected console errors.
-- **Live Staging Lighthouse & Performance**: `/login` scored **Performance `98`**, **Accessibility `100`**, Best Practices `96` (`LCP 1.0s`, `CLS 0`); authenticated `/events` scored **Performance `92`**, **Accessibility `100`**, **Best Practices `100`** (`LCP 2.5s`, `CLS 0.001`).
-- **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_diff = 0` across all `15` staging events.
-- **Production Smoke, Assets & Observability**: Live Production (`https://eventra.kunalkhaire302.workers.dev`, Version `9f32c498-0df4-49d9-ab1b-e1aeb9483780`) passed **16 / 16** non-destructive API & security probes, served **47 / 47** WebP assets (`2,858,154` bytes, HTTP `200`), maintained **`invariant_diff = 0`** across all `7` production events in `eventra-production-db`, and showed **`0` issues / `0` 5xx errors** in Cloudflare Workers Observability.
+- **Frontend (`@eventra/web` — Eventra 3.0)**: **32 / 32 passed** across 12 test files (**81.56% lines**, 80.91% stmts, 78.84% branches, 72.69% functions), including `VelvetNoirV3.test.tsx`, `AuditRegressions.test.tsx`, `eventImages.test.ts`, and `AccessibilityAndInteractions.test.tsx`.
+- **Playwright E2E (`e2e/eventra.spec.ts` — Live Cloudflare Staging `bc8881b0`)**: **3 / 3 passed** (`1.1m`) against `https://eventra-staging.kunalkhaire302.workers.dev`, verifying Customer, Admin, Security, Back/Forward filter persistence, printable digital pass (`/bookings/:id`), `/profile`, skip-link navigation, `47/47` HTTP `200` WebP assets (`2,858,154` bytes served), all `9` viewports (`320px`–`1920px`) with `0` horizontal overflow, `0` broken images, `0` console errors, `FCP = 1,740ms`, `LCP = 1,780ms`, and `CLS = 0.0001` (`reports/browser-metrics.json`).
+- **Live Staging Lighthouse & Performance (`bc8881b0`)**: Desktop `/events` scored **Performance `90`**, **Accessibility `100`**, **Best Practices `100`** (`FCP 0.7s`, `LCP 0.9s`, `TBT 10ms`, `CLS 0.001`); Mobile `/login` scored **Performance `88`**, **Accessibility `100`**, Best Practices `96` (`LCP 1.1s`, `CLS 0`); Mobile `/events` scored **Performance `73`** (on `benchmarkIndex 781.5` host), **Accessibility `100`**, **Best Practices `100`** (`TBT` cut 7x from `5,140ms` to `720ms`, `CLS 0.002`, Chrome INP `≤ 32ms`).
+- **Remote Staging HTTP Concurrency (`scripts/verify-staging-concurrency.mjs`)**: **7 / 7 scenarios passed** over live HTTPS against `https://eventra-staging.kunalkhaire302.workers.dev` with `invariant_violations = 0` across all `15` staging events.
 
-Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md) and [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md).
+Full details live in [reports/TEST_REPORT.md](reports/TEST_REPORT.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), and [docs/UI_UX_QA_REPORT.md](docs/UI_UX_QA_REPORT.md).
 
 ---
 
