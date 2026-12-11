@@ -12,7 +12,7 @@
 | Suite | Target | Executed | Passed | Failed | Skipped | Coverage / Notes |
 |---|---|---|---|---|---|---|
 | **Backend (API + D1 Workers)** | `npm --workspace @eventra/api run test:coverage` | 36 | 36 | 0 | 0 | **96.06% Lines**, 95.66% Stmts, 81.31% Branches, 100% Functions (`reports/backend/index.html`) |
-| **Frontend (React + RTL — Eventra 3.0)** | `npm --workspace @eventra/web run test:coverage` | 32 | 32 | 0 | 0 | **81.56% Lines**, 80.91% Stmts, 78.84% Branches, 72.69% Functions (`reports/frontend/index.html`) |
+| **Frontend (React + RTL — Eventra 3.0)** | `npm --workspace @eventra/web run test:coverage` | 33 | 33 | 0 | 0 | **81.70% Lines**, 81.04% Stmts, 78.84% Branches, 72.79% Functions (`reports/frontend/index.html`) |
 | **End-to-End Browser (Eventra 3.0 Live Staging)** | `E2E_BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev CAPTURE_SCREENSHOTS=true node scripts/run-e2e.mjs` | 3 | 3 | 0 | 0 | Customer, Admin, Security, URL-synced Search/Filters, Signature Ticket Pass, `/profile`, 16 screenshots (`docs/screenshots/v3/`), 9 viewports (`320px`–`1920px`), `LCP = 1780ms`, `CLS = 0.0001` (`1.1m`) |
 | **Live Staging WebP Assets & Lighthouse Audit** | `verify_staging_assets.mjs` & headless Chrome Lighthouse CLI | 47 assets + 3 presets | Passed | 0 | 0 | `47/47` WebP HTTP `200` (`2,858,154` bytes); Desktop `/events` Perf **`90`**, A11y **`100`**, BP **`100`** (`LCP 0.9s`, `TBT 10ms`, `CLS 0.001`); Mobile `/login` Perf **`88`**, A11y **`100`**, BP `96` (`LCP 1.1s`, `CLS 0`); Mobile `/events` Perf `73` (on throttled host `benchmarkIndex 781.5`), A11y **`100`**, BP **`100`** (`LCP 2.8s`, `CLS 0.002`, `TBT` cut `5,140→720ms`; INP **`≤ 32ms`**) |
 | **Parallel HTTP Concurrency (Remote Staging v3)** | `BASE_URL=https://eventra-staging.kunalkhaire302.workers.dev node scripts/verify-staging-concurrency.mjs` | 7 scenarios | 7 | 0 | 0 | Verified over live HTTPS against remote `eventra-staging-db` (`15` events, `invariant_violations = 0`) |
@@ -66,13 +66,13 @@ Command: `npm --workspace @eventra/api run test:coverage`
 Command: `npm --workspace @eventra/web run test:coverage`
 
 - **Test Files:** 12 passed (12 total)
-- **Tests:** 32 passed (32 total)
-- **Coverage:** **81.56% Lines**, 80.91% Statements, 78.84% Branches, 72.69% Functions (`reports/frontend/index.html`)
+- **Tests:** 33 passed (33 total)
+- **Coverage:** **81.70% Lines**, 81.04% Statements, 78.84% Branches, 72.79% Functions (`reports/frontend/index.html`)
 
 ### Test Files Executed
 - `src/tests/eventImages.test.ts` (4 tests — responsive WebP variant generation & 3-tier loop-free fallback chain)
 - `src/tests/EventCard.test.tsx` (2 tests)
-- `src/tests/AuthForms.test.tsx` (2 tests)
+- `src/tests/AuthForms.test.tsx` (3 tests — includes safe LoginPage customer demo fill test)
 - `src/tests/BookingAndCancel.test.tsx` (2 tests)
 - `src/tests/AdminDialogs.test.tsx` (1 test)
 - `src/tests/EventsAndBookingsPages.test.tsx` (2 tests)

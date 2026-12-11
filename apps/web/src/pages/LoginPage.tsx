@@ -10,6 +10,9 @@ import { AuthShell } from "../features/auth/AuthShell.js";
 import { useAuth } from "../features/auth/AuthContext.js";
 import { ApiClientError } from "../lib/api.js";
 
+const DEMO_CUSTOMER_EMAIL = "alex@eventra.local";
+const DEMO_CUSTOMER_PASSWORD = "UserPass123!";
+
 type LoginFormValues = z.input<typeof loginSchema>;
 
 export function LoginPage() {
@@ -21,6 +24,7 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -32,6 +36,12 @@ export function LoginPage() {
   }
 
   const fromPath = (location.state as { from?: string } | null)?.from;
+
+  const handleFillDemo = () => {
+    setServerError(null);
+    setValue("email", DEMO_CUSTOMER_EMAIL, { shouldValidate: true, shouldDirty: true });
+    setValue("password", DEMO_CUSTOMER_PASSWORD, { shouldValidate: true, shouldDirty: true });
+  };
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -104,6 +114,50 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+
+      <section
+        aria-label="Demo evaluator credentials"
+        className="mt-6 border-t border-[var(--color-border)] pt-5"
+      >
+        <div className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-bordeaux)]">
+              Demo customer
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label="Fill demo credentials"
+              onClick={handleFillDemo}
+              className="shrink-0"
+            >
+              Use demo
+            </Button>
+          </div>
+          <dl className="mt-3 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                Email
+              </dt>
+              <dd className="mt-0.5 select-all font-mono font-medium text-[var(--color-fg)]">
+                {DEMO_CUSTOMER_EMAIL}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                Password
+              </dt>
+              <dd className="mt-0.5 select-all font-mono font-medium text-[var(--color-fg)]">
+                {DEMO_CUSTOMER_PASSWORD}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--color-fg-muted)]">
+            Explore discovery, live seat reservations, and passes. Administrator demo credentials remain isolated to Staging.
+          </p>
+        </div>
+      </section>
     </AuthShell>
   );
 }

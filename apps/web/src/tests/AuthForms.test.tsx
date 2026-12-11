@@ -82,4 +82,25 @@ describe("LoginPage & RegisterPage", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("displays safe customer demo credentials on LoginPage and fills inputs on click", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ success: false, error: { code: "UNAUTHORIZED", message: "No" } }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    renderWithProviders(<LoginPage />);
+    const user = userEvent.setup();
+
+    expect(screen.getByText("alex@eventra.local")).toBeInTheDocument();
+    expect(screen.getByText("UserPass123!")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("AdminPass123!");
+
+    await user.click(screen.getByRole("button", { name: /Fill demo credentials/i }));
+
+    expect(screen.getByLabelText("Email address")).toHaveValue("alex@eventra.local");
+    expect(screen.getByLabelText("Password")).toHaveValue("UserPass123!");
+  });
 });
